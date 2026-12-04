@@ -714,7 +714,7 @@ function triggerDivideByZeroEasterEgg(input) {
 
         document.querySelectorAll('.currency-input').forEach(inp => {
             inp.value = '';
-            if (inp.style) inp.style.fontSize = '1.4rem';
+            if (inp.style) inp.style.fontSize = '';
         });
         document.querySelectorAll('.clear-btn, .share-btn').forEach(btn => {
             btn.classList.remove('visible');

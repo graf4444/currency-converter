@@ -5,6 +5,75 @@
 // ============================================================
 
 let currentEditCustomId = null;
+// 'direct': 1 base = X target; 'reverse': 1 target = X base (how exchange offices quote weak currencies)
+let currentRateDirection = 'direct';
+
+function applyRateDirection() {
+    const isReverse = currentRateDirection === 'reverse';
+    const box = document.querySelector('.rate-equation-box');
+    if (box) box.classList.toggle('is-reverse', isReverse);
+    const baseDropdown = document.getElementById('base-picker-dropdown');
+    const targetDropdown = document.getElementById('target-picker-dropdown');
+    if (baseDropdown) {
+        baseDropdown.classList.toggle('dropdown-left', !isReverse);
+        baseDropdown.classList.toggle('dropdown-right', isReverse);
+    }
+    if (targetDropdown) {
+        targetDropdown.classList.toggle('dropdown-left', isReverse);
+        targetDropdown.classList.toggle('dropdown-right', !isReverse);
+    }
+    const swapBtn = document.getElementById('btn-swap-rate-direction');
+    if (swapBtn) swapBtn.setAttribute('aria-pressed', String(isReverse));
+}
+
+/**
+ * How far a custom rate is from the market, as the price of the custom currency:
+ * "+7,9%" means it costs 7,9% more than at market. Empty when there is no market to compare with.
+ */
+function getCustomRateDeviationText(item) {
+    if (!item || !item.baseCode || !state.rates) return '';
+    const baseRate = state.rates[item.baseCode];
+    const quoteRate = state.rates[item.rateCurrency];
+    const val = parseFloat(item.rateValue);
+    if (!baseRate || !quoteRate || !(val > 0)) return '';
+    const customPrice = item.rateDirection === 'reverse' ? 1 / val : val; // quote units per 1 base
+    const marketPrice = quoteRate / baseRate;
+    const pct = (customPrice / marketPrice - 1) * 100;
+    if (!isFinite(pct) || Math.abs(pct) < 0.05) return '';
+    const abs = Math.abs(pct);
+    const num = (abs >= 10 ? abs.toFixed(0) : abs.toFixed(1)).replace('.', getDecimalSeparator());
+    return `${pct > 0 ? '+' : '−'}${num}%`;
+}
+
+function formatRateForInput(value) {
+    if (!isFinite(value) || value <= 0) return '';
+    const str = value >= 1 ? String(Math.round(value * 10000) / 10000) : String(Number(value.toPrecision(6)));
+    return /e/i.test(str) ? '' : str.replace('.', getDecimalSeparator());
+}
+
+function toggleRateDirection() {
+    const rateInput = document.getElementById('custom-rate-val');
+    // Keep the meaning of an entered rate: "1 USD = 90 RUB" becomes "1 RUB = 0,0111 USD"
+    if (rateInput && rateInput.value.trim()) {
+        if (rateInput.value === rateInput.dataset.flippedValue && rateInput.dataset.originalValue) {
+            // Flipping back restores exactly what the user typed, without rounding drift
+            rateInput.value = rateInput.dataset.originalValue;
+            delete rateInput.dataset.flippedValue;
+            delete rateInput.dataset.originalValue;
+        } else {
+            const v = parseFloat(parseCleanNumber(rateInput.value));
+            if (v > 0) {
+                rateInput.dataset.originalValue = rateInput.value;
+                rateInput.value = formatRateForInput(1 / v);
+                rateInput.dataset.flippedValue = rateInput.value;
+            }
+        }
+    }
+    currentRateDirection = currentRateDirection === 'reverse' ? 'direct' : 'reverse';
+    applyRateDirection();
+    updateMarketRateHint();
+    triggerHaptic(10);
+}
 
 function triggerCustomToast(msg) {
     if (typeof showToast === 'function') {
@@ -331,20 +400,28 @@ function updateMarketRateHint() {
     if (basePickerFlag) basePickerFlag.textContent = baseMeta.f || '💵';
     if (hintRow) hintRow.style.display = 'flex';
 
-    const baseRateUSD = state.rates ? (state.rates[base] || 1) : 1;
-    const targetRateUSD = state.rates ? (state.rates[target] || 1) : 1;
-    const marketRate = targetRateUSD / baseRateUSD;
+    const baseRateUSD = state.rates && state.rates[base];
+    const targetRateUSD = state.rates && state.rates[target];
+    // Without real market rates there is nothing honest to suggest
+    if (!baseRateUSD || !targetRateUSD) {
+        if (hintRow) hintRow.style.display = 'none';
+        return;
+    }
+    const isReverse = currentRateDirection === 'reverse';
+    const quoteCode = isReverse ? base : target;
+    const marketRate = isReverse ? baseRateUSD / targetRateUSD : targetRateUSD / baseRateUSD;
 
-    const digits = getCurrencyDisplayDigits(marketRate, target);
+    const digits = getCurrencyDisplayDigits(marketRate, quoteCode);
     let formattedRate = marketRate.toFixed(digits);
     if (digits > 2) {
         formattedRate = formattedRate.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
     }
+    formattedRate = formattedRate.replace('.', getDecimalSeparator());
 
-    const targetSymbol = getCurrencySymbol(target);
+    const quoteSymbol = getCurrencySymbol(quoteCode);
     if (hintText) {
         const marketLabel = getCustomI18n('marketRateTitle', state.lang === 'ru' ? 'Биржевой' : 'Market rate');
-        hintText.textContent = `${marketLabel}: ${formattedRate} ${targetSymbol}`;
+        hintText.textContent = `${marketLabel}: ${formattedRate} ${quoteSymbol}`;
         hintText.dataset.marketRate = formattedRate;
     }
 }
@@ -661,7 +738,7 @@ function openVariantSelectorModal(rootCode) {
         };
     }
 
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
 }
 
@@ -715,7 +792,7 @@ function sanitizeCustomCurrencies() {
 function closeVariantSelectorModal() {
     const modal = document.getElementById('variant-selector-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
     }
 }
@@ -724,6 +801,7 @@ function closeVariantSelectorModal() {
  * Opens Custom Rate Modal for creating or editing.
  */
 function openCustomRateModal({ baseCode, editId } = {}) {
+    if (typeof clearCustomRateError === "function") clearCustomRateError();
     if (typeof closeVirtualKeypad === 'function') closeVirtualKeypad();
 
     currentEditCustomId = editId || null;
@@ -737,6 +815,10 @@ function openCustomRateModal({ baseCode, editId } = {}) {
 
     const rateInput = document.getElementById('custom-rate-val');
     const noteInput = document.getElementById('custom-note-input');
+    if (rateInput) {
+        delete rateInput.dataset.flippedValue;
+        delete rateInput.dataset.originalValue;
+    }
 
     const newCodeInput = document.getElementById('new-curr-code');
     const newNameInput = document.getElementById('new-curr-name');
@@ -762,10 +844,11 @@ function openCustomRateModal({ baseCode, editId } = {}) {
         }
 
         initialTarget = (item.rateCurrency && currencyDb && currencyDb[item.rateCurrency]) ? item.rateCurrency : 'RUB';
-        if (rateInput) rateInput.value = item.rateValue || '';
+        currentRateDirection = item.rateDirection === 'reverse' ? 'reverse' : 'direct';
+        if (rateInput) rateInput.value = item.rateValue ? String(item.rateValue).replace('.', getDecimalSeparator()) : '';
         if (noteInput) noteInput.value = item.note || '';
     } else {
-        if (titleEl) titleEl.textContent = getCustomI18n('customRateTitle', state.lang === 'ru' ? 'Фиксация курса' : 'Lock Exchange Rate');
+        if (titleEl) titleEl.textContent = getCustomI18n('customRateCardTitle', state.lang === 'ru' ? 'Добавить свой курс' : 'Add custom rate');
         if (deleteBtn) deleteBtn.style.display = 'none';
         if (saveBtn) saveBtn.textContent = getCustomI18n('saveRate', state.lang === 'ru' ? 'Сохранить' : 'Save');
 
@@ -810,6 +893,7 @@ function openCustomRateModal({ baseCode, editId } = {}) {
 
         if (rateInput) rateInput.value = '';
         if (noteInput) noteInput.value = '';
+        currentRateDirection = 'direct';
 
         if (newCodeInput) newCodeInput.value = '';
         if (newNameInput) newNameInput.value = '';
@@ -817,6 +901,12 @@ function openCustomRateModal({ baseCode, editId } = {}) {
 
     selectPickerCurrency('base', initialBase, false);
     selectPickerCurrency('target', initialTarget, false);
+    // New rate for a weak currency (1 UZS = 0,007 RUB): start with the way it is quoted, 1 RUB = 144 UZS
+    if (!editId && state.rates && state.rates[initialBase] && state.rates[initialTarget] &&
+        state.rates[initialTarget] / state.rates[initialBase] < 0.1) {
+        currentRateDirection = 'reverse';
+    }
+    applyRateDirection();
     updateMarketRateHint();
 
     const curNote = (noteInput && noteInput.value.trim()) || '';
@@ -826,7 +916,7 @@ function openCustomRateModal({ baseCode, editId } = {}) {
     });
 
     if (modal) {
-        modal.style.display = 'flex';
+        showModal(modal);
         modal.setAttribute('aria-hidden', 'false');
     }
 
@@ -844,10 +934,48 @@ function openCustomRateModal({ baseCode, editId } = {}) {
 function closeCustomRateModal() {
     const modal = document.getElementById('custom-rate-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
     }
     currentEditCustomId = null;
+}
+
+/**
+ * Shows an inline validation error right under the rate equation (instead of a distant toast).
+ */
+function showCustomRateError(message) {
+    const rateInput = document.getElementById('custom-rate-val');
+    const box = rateInput ? rateInput.closest('.rate-equation-box') : null;
+    if (!box) {
+        triggerCustomToast(message);
+        return;
+    }
+    let errEl = document.getElementById('custom-rate-error');
+    if (!errEl) {
+        errEl = document.createElement('div');
+        errEl.id = 'custom-rate-error';
+        errEl.className = 'field-error';
+        errEl.setAttribute('role', 'alert');
+        box.insertAdjacentElement('afterend', errEl);
+        rateInput.addEventListener('input', clearCustomRateError);
+    }
+    errEl.textContent = message;
+    errEl.hidden = false;
+    box.classList.add('is-invalid');
+    rateInput.setAttribute('aria-invalid', 'true');
+    rateInput.setAttribute('aria-describedby', 'custom-rate-error');
+    if (typeof triggerHaptic === 'function') triggerHaptic(20);
+}
+
+function clearCustomRateError() {
+    const errEl = document.getElementById('custom-rate-error');
+    if (errEl) errEl.hidden = true;
+    const rateInput = document.getElementById('custom-rate-val');
+    if (rateInput) {
+        rateInput.removeAttribute('aria-invalid');
+        const box = rateInput.closest('.rate-equation-box');
+        if (box) box.classList.remove('is-invalid');
+    }
 }
 
 /**
@@ -867,10 +995,11 @@ function saveCustomRate() {
     const rateValue = parseFloat(cleanRateStr);
 
     if (isNaN(rateValue) || rateValue <= 0) {
-        triggerCustomToast(getCustomI18n('invalidRateToast', state.lang === 'ru' ? 'Введите курс больше 0' : 'Enter rate greater than 0'));
+        showCustomRateError(getCustomI18n('rateRequired', state.lang === 'ru' ? 'Введите курс больше 0' : 'Enter a rate greater than 0'));
         if (rateInput) rateInput.focus();
         return;
     }
+    clearCustomRateError();
 
     const baseVal = baseSelect ? baseSelect.value : 'USD';
     const rateCurrency = targetSelect ? targetSelect.value : 'RUB';
@@ -901,7 +1030,7 @@ function saveCustomRate() {
             note,
             rateValue,
             rateCurrency: validTarget,
-            rateDirection: 'direct',
+            rateDirection: currentRateDirection,
             isCustom: true,
             updatedAt: Date.now()
         };
@@ -930,7 +1059,7 @@ function saveCustomRate() {
             note,
             rateValue,
             rateCurrency: validTarget,
-            rateDirection: 'direct',
+            rateDirection: currentRateDirection,
             isCustom: true,
             updatedAt: Date.now()
         };
@@ -1174,6 +1303,8 @@ function setupCustomRateEvents() {
     if (closeBtn) closeBtn.addEventListener('click', closeCustomRateModal);
     if (cancelBtn) cancelBtn.addEventListener('click', closeCustomRateModal);
     if (saveBtn) saveBtn.addEventListener('click', saveCustomRate);
+    const swapDirBtn = document.getElementById('btn-swap-rate-direction');
+    if (swapDirBtn) swapDirBtn.addEventListener('click', toggleRateDirection);
     if (deleteBtn) deleteBtn.addEventListener('click', () => deleteCustomRate());
 
     if (baseBtn) baseBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePicker('base'); });

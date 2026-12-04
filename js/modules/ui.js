@@ -27,6 +27,22 @@ function updateLastUpdateUI() {
 function applyLocalization() {
     if (typeof i18n === 'undefined') return;
     const t = i18n[state.lang] || i18n['en'];
+
+    // Document language and writing direction (screen readers, hyphenation, RTL layout)
+    document.documentElement.lang = state.lang || 'en';
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+    if (typeof getDecimalSeparator === 'function') {
+        document.querySelectorAll('.key-btn[data-key="."]').forEach(k => { k.textContent = getDecimalSeparator(); });
+    }
+    const customRateVal = document.getElementById('custom-rate-val');
+    if (customRateVal && typeof getDecimalSeparator === 'function') customRateVal.placeholder = `0${getDecimalSeparator()}00`;
+
+    const emptyHint = document.getElementById('ui-empty-hint');
+    if (emptyHint) emptyHint.textContent = t.emptyHint || '';
+
+    const searchClear = document.getElementById('search-clear-btn');
+    if (searchClear) searchClear.setAttribute('aria-label', t.clearSearch || 'Clear search');
     
     const uiTitle = document.getElementById('ui-title');
     if (uiTitle) uiTitle.textContent = t.title;
@@ -44,10 +60,7 @@ function applyLocalization() {
         langPicker.setAttribute('aria-label', t.selectLanguage || 'Select Language');
     }
 
-    const themeToggle = document.getElementById('theme-btn') || document.getElementById('theme-toggle');
-    if (themeToggle) {
-        themeToggle.setAttribute('aria-label', t.toggleTheme || 'Toggle theme');
-    }
+    if (typeof applyTheme === 'function') applyTheme();
 
     const githubLink = document.querySelector('.github-link');
     if (githubLink) {
@@ -119,7 +132,7 @@ function applyLocalization() {
 
     const modalCustomTitle = document.getElementById('ui-custom-modal-title');
     if (modalCustomTitle && !currentEditCustomId) {
-        modalCustomTitle.textContent = t.customRateTitle || (state.lang === 'ru' ? 'Фиксация курса' : 'Lock Exchange Rate');
+        modalCustomTitle.textContent = t.customRateCardTitle || t.customRateTitle || 'Add custom rate';
     }
 
     const customBaseBtn = document.getElementById('custom-base-btn');
@@ -136,6 +149,11 @@ function applyLocalization() {
 
     const lblRate = document.getElementById('ui-lbl-rate-calc');
     if (lblRate) lblRate.textContent = t.exchangeRate || (state.lang === 'ru' ? 'Ваш курс' : 'Your Rate');
+
+    const swapRateLabel = document.getElementById('ui-swap-rate-label');
+    if (swapRateLabel) swapRateLabel.textContent = t.swapRateDirection || 'Reverse';
+    const swapRateBtn = document.getElementById('btn-swap-rate-direction');
+    if (swapRateBtn) swapRateBtn.setAttribute('title', t.swapRateDirectionTitle || 'Swap rate direction');
 
     const btnUseMarket = document.getElementById('btn-use-market-rate');
     if (btnUseMarket) btnUseMarket.textContent = t.useMarket || (state.lang === 'ru' ? 'Подставить' : 'Use Market');
@@ -195,10 +213,21 @@ function applyLocalization() {
     if (keypadClose) keypadClose.setAttribute('title', t.closeModal || 'Close Keypad');
 
     const keypadHideBtn = document.getElementById('keypad-hide-btn');
-    if (keypadHideBtn) keypadHideBtn.setAttribute('title', t.hideKeypadTitle || 'Hide keypad');
+    if (keypadHideBtn) {
+        keypadHideBtn.setAttribute('title', t.hideKeypadTitle || 'Hide keypad');
+        keypadHideBtn.setAttribute('aria-label', t.hideKeypadTitle || 'Hide keypad');
+    }
 
-    const backspaceKey = document.querySelector('.key-btn[data-key="BACKSPACE"]');
-    if (backspaceKey) backspaceKey.setAttribute('title', t.clear || 'Clear');
+    document.querySelectorAll('.key-btn[data-key="BACKSPACE"]').forEach(k => k.setAttribute('title', t.clear || 'Clear'));
+
+    [['%', t.percentKeyTitle], ['000', t.thousandsKeyTitle], ['^', t.powerKeyTitle], ['DONE', t.doneKeyTitle]].forEach(([k, label]) => {
+        document.querySelectorAll(`.key-btn[data-key="${k}"]`).forEach(keyBtn => {
+            if (!label) return;
+            keyBtn.setAttribute('title', label);
+            keyBtn.setAttribute('aria-label', label);
+        });
+    });
+    if (typeof applyKeypadMode === 'function') applyKeypadMode();
 
     // Smart paste banner
     const smartPasteHint = document.getElementById('smart-paste-hint');
@@ -233,7 +262,12 @@ function renderAppVersion() {
 }
 
 function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.theme);
+    const root = document.documentElement;
+    if (root.getAttribute('data-theme') !== state.theme) {
+        root.classList.add('theme-switching');
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+    }
+    root.setAttribute('data-theme', state.theme);
     document.body.setAttribute('data-theme', state.theme);
     const themeBtn = document.getElementById('theme-btn');
     if (themeBtn) {
@@ -242,9 +276,13 @@ function applyTheme() {
             themeBtn.setAttribute('title', 'Gold VIP Edition');
             themeBtn.setAttribute('aria-label', 'Gold VIP Edition');
         } else {
+            const tt = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : {};
+            const label = state.theme === 'dark'
+                ? (tt.themeToLight || 'Switch to light theme')
+                : (tt.themeToDark || 'Switch to dark theme');
             themeBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
-            themeBtn.setAttribute('title', state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-            themeBtn.setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+            themeBtn.setAttribute('title', label);
+            themeBtn.setAttribute('aria-label', label);
         }
     }
 }
@@ -311,14 +349,23 @@ function updateCardsInPlace() {
             const pillPrefix = customItem.rateDirection === 'reverse'
                 ? `1 ${targetSymbol} = `
                 : `1 ${baseSymbol} = `;
+            // On the card of this currency its own symbol is implied: "1 ₽ = 140" on the UZS card
             const pillVal = customItem.rateDirection === 'reverse'
-                ? `${formattedRate} ${baseSymbol}`
+                ? `${formattedRate}`
                 : `${formattedRate} ${targetSymbol}`;
 
             const prefixEl = pill.querySelector('.custom-rate-pill-prefix');
             const valEl = pill.querySelector('.custom-rate-pill-val');
             if (prefixEl && prefixEl.textContent !== pillPrefix) prefixEl.textContent = pillPrefix;
             if (valEl && valEl.textContent !== pillVal) valEl.textContent = pillVal;
+
+            const deviationEl = card.querySelector('.custom-card-deviation');
+            if (deviationEl && typeof getCustomRateDeviationText === 'function') {
+                const deviationText = getCustomRateDeviationText(customItem);
+                if (deviationEl.textContent !== deviationText) deviationEl.textContent = deviationText;
+                deviationEl.title = deviationText ? `${deviationText} ${t.vsMarket || 'vs market'}` : '';
+                deviationEl.hidden = !deviationText;
+            }
         }
     });
 
@@ -332,6 +379,63 @@ function updateCardsInPlace() {
 /**
  * Main DOM renderer for currency converter cards.
  */
+/**
+ * Shows a first-use hint above the list while no amount has been entered,
+ * and marks the card that holds the source amount (its share/clear actions stay visible).
+ */
+function updateEmptyHint() {
+    const hint = document.getElementById('ui-empty-hint');
+    const hasValue = Boolean(currentInputValue && String(currentInputValue).trim());
+    if (hint) hint.hidden = hasValue || !state.favorites || state.favorites.length === 0;
+
+    document.querySelectorAll('.currency-card').forEach(card => {
+        const input = card.querySelector('.currency-input');
+        card.classList.toggle('is-source', Boolean(hasValue && input && input.dataset.code === currentInputCode));
+    });
+}
+
+/**
+ * Formula mode: while a field holds an expression (e.g. "12 345*3+(1 500-200)/4"),
+ * the input takes the full card width on its own row and the evaluated total is
+ * shown underneath, so long formulas stay readable and the caret stays visible.
+ */
+function isFormulaValue(value) {
+    const clean = String(value || '').replace(/\s/g, '');
+    return /[+*/()%^]/.test(clean) || /\d-/.test(clean);
+}
+
+function updateFormulaState(input) {
+    if (!input) return;
+    const card = input.closest('.currency-card');
+    if (!card) return;
+    const resultEl = card.querySelector('.formula-result');
+    const isFormula = isFormulaValue(input.value);
+    card.classList.toggle('has-formula', isFormula);
+
+    if (resultEl) {
+        let text = '';
+        if (isFormula && typeof evaluateMathExpression === 'function') {
+            const val = evaluateMathExpression(input.value.replace(/\s/g, '').replace(/,/g, '.'));
+            if (val !== null && isFinite(val)) {
+                text = `= ${val === 0 ? '0' : formatConvertedValue(val, input.dataset.code)}`;
+            }
+        }
+        resultEl.textContent = text;
+        resultEl.hidden = !text;
+    }
+}
+
+function keepCaretVisible(input) {
+    if (!input) return;
+    const pos = input.selectionEnd ?? input.value.length;
+    if (pos >= input.value.length) {
+        input.scrollLeft = input.scrollWidth;
+    } else {
+        input.scrollLeft = Math.max(0, input.scrollWidth * (pos / Math.max(1, input.value.length)) - input.clientWidth / 2);
+    }
+    input.classList.toggle('is-scrolled-start', input.scrollLeft > 1);
+}
+
 function renderMain() {
     const container = document.getElementById('favorites-container');
     if (!container) return;
@@ -371,18 +475,19 @@ function renderMain() {
             const pillPrefix = customItem.rateDirection === 'reverse'
                 ? `1 ${targetSymbol} = `
                 : `1 ${baseSymbol} = `;
+            // On the card of this currency its own symbol is implied: "1 ₽ = 140" on the UZS card
             const pillVal = customItem.rateDirection === 'reverse'
-                ? `${formattedRate} ${baseSymbol}`
+                ? `${formattedRate}`
                 : `${formattedRate} ${targetSymbol}`;
-            const ratePillText = `${pillPrefix}${pillVal}`;
+            const ratePillText = customItem.rateDirection === 'reverse' ? `${pillPrefix}${pillVal} ${baseSymbol}` : `${pillPrefix}${pillVal}`;
 
             const pillTooltip = `${t.customTag || 'Custom'}: ${ratePillText} (${state.lang === 'ru' ? 'нажмите для выбора варианта или редактирования' : 'tap to select variant or edit'})`;
 
-            if (customItem.note) {
-                subtitleHTML = `<span class="c-name"><span class="custom-card-note">${escapeHTML(customItem.note)}</span><span class="custom-card-subname"> • ${escapeHTML(nameLocal)}</span></span>`;
-            } else {
-                subtitleHTML = `<span class="c-name">${escapeHTML(nameLocal)}</span>`;
-            }
+            const deviationText = typeof getCustomRateDeviationText === 'function' ? getCustomRateDeviationText(customItem) : '';
+            const deviationTitle = deviationText ? `${deviationText} ${t.vsMarket || 'vs market'}` : '';
+            const deviationHTML = `<span class="custom-card-deviation" title="${escapeHTML(deviationTitle)}"${deviationText ? '' : ' hidden'}>${escapeHTML(deviationText)}</span>`;
+            const noteHTML = customItem.note ? `<span class="custom-card-note">${escapeHTML(customItem.note)}</span>` : '';
+            subtitleHTML = `<span class="c-name">${deviationHTML}${noteHTML}<span class="custom-card-subname">${escapeHTML(nameLocal)}</span></span>`;
 
             customPillHTML = `
                 <button type="button" class="custom-rate-pill" data-variant-root="${rootCode}" data-edit-id="${code}" title="${escapeHTML(pillTooltip)}" aria-label="${escapeHTML(t.switchVariant || 'Switch rate variant')}">
@@ -409,8 +514,8 @@ function renderMain() {
         }
 
         const card = document.createElement('div');
-        card.className = 'currency-card';
-        
+        card.className = customPillHTML ? 'currency-card has-rate-pill' : 'currency-card';
+
         const hasRate = !!state.rates[code];
         const placeholderText = hasRate ? '0' : (t.noRate || (state.lang === 'ru' ? 'Нет курса' : 'No rate'));
 
@@ -426,7 +531,7 @@ function renderMain() {
                 </div>
             </div>
             <div class="right-block">
-                <input type="text" ${isTouchDevice() ? 'inputmode="none"' : 'inputmode="decimal"'} class="currency-input" id="input-${code}" placeholder="${placeholderText}" data-code="${code}" autocomplete="off" ${!hasRate ? 'disabled' : ''}>
+                <input type="text" ${isTouchDevice() ? 'inputmode="none"' : 'inputmode="decimal"'} class="currency-input" id="input-${code}" placeholder="${placeholderText}" data-code="${code}" autocomplete="off" aria-label="${escapeHTML((t.amountIn || 'Amount in {code}').replace('{code}', displayCode))}" ${!hasRate ? 'disabled' : ''}>
                 <div class="card-action-btns">
                     <button type="button" class="share-btn" id="share-${code}" title="${escapeHTML(t.shareBreakdown || 'Share Breakdown')}" aria-label="${escapeHTML(t.shareBreakdown || 'Share conversion')}">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -435,9 +540,10 @@ function renderMain() {
                             <line x1="12" y1="2" x2="12" y2="15"></line>
                         </svg>
                     </button>
-                    <button type="button" class="clear-btn" id="clear-${code}" title="${escapeHTML(t.clear || 'Clear')}">×</button>
+                    <button type="button" class="clear-btn" id="clear-${code}" title="${escapeHTML(t.clearAll || t.clear || 'Clear')}" aria-label="${escapeHTML(t.clearAll || t.clear || 'Clear')}">×</button>
                 </div>
             </div>
+            <div class="formula-result" aria-live="polite" hidden></div>
         `;
         fragment.appendChild(card);
 
@@ -503,6 +609,7 @@ function renderMain() {
                 requestAnimationFrame(() => {
                     const len = input.value.length;
                     input.setSelectionRange(len, len);
+                    armReplaceOnType(input);
                 });
             }
         });
@@ -512,11 +619,20 @@ function renderMain() {
     container.appendChild(fragment);
 
     document.querySelectorAll('.currency-input').forEach(input => {
+        observeInputFit(input);
+
         // Track pointerdown to determine if this is first tap on this currency
         input.addEventListener('pointerdown', () => {
             const code = input.dataset.code;
             const isFirst = !isCurrencyActive(code, input);
             input.dataset.isFirstTap = isFirst ? 'true' : 'false';
+            // Tapping/clicking inside a field that is already being edited means
+            // "place the caret here": edit in place, never restart the amount.
+            if (!isFirst) disarmReplaceOnType(input);
+        });
+
+        input.addEventListener('scroll', () => {
+            input.classList.toggle('is-scrolled-start', input.scrollLeft > 1);
         });
 
         // Show virtual keypad on focus or click (touch only)
@@ -541,6 +657,7 @@ function renderMain() {
                 requestAnimationFrame(() => {
                     const len = inputEl.value.length;
                     inputEl.setSelectionRange(len, len);
+                    armReplaceOnType(inputEl);
                 });
             }
         });
@@ -560,6 +677,7 @@ function renderMain() {
                 requestAnimationFrame(() => {
                     const len = inputEl.value.length;
                     inputEl.setSelectionRange(len, len);
+                    armReplaceOnType(inputEl);
                 });
             }
         });
@@ -571,7 +689,7 @@ function renderMain() {
             const nonSpacesBefore = countNonSpaces(inputEl.value.slice(0, selStart));
 
             let raw = inputEl.value.replace(/,/g, '.').replace(/\s/g, '');
-            let cleanVal = raw.replace(/[^0-9.\+\-\*\/\(\)]/g, ''); 
+            let cleanVal = raw.replace(/[^0-9.\+\-\*\/\(\)%^]/g, ''); 
             
             let formatted = formatExpression(cleanVal);
             if (inputEl.value !== formatted) {
@@ -579,11 +697,6 @@ function renderMain() {
                 const newPos = findCursorPosByNonSpaceCount(formatted, nonSpacesBefore);
                 inputEl.setSelectionRange(newPos, newPos);
             }
-            
-            adjustFontSize(inputEl);
-            
-            currentInputCode = inputEl.dataset.code;
-            currentInputValue = cleanVal;
             
             const clearBtn = document.getElementById(`clear-${inputEl.dataset.code}`);
             if (clearBtn) {
@@ -596,6 +709,13 @@ function renderMain() {
                 else shareBtn.classList.remove('visible');
             }
 
+            updateFormulaState(inputEl);
+            adjustFontSize(inputEl);
+            keepCaretVisible(inputEl);
+
+            currentInputCode = inputEl.dataset.code;
+            currentInputValue = cleanVal;
+
             if (cleanVal.trim() === '') {
                 currentInputValue = '';
                 if (typeof debouncedSaveState === 'function') debouncedSaveState();
@@ -605,7 +725,7 @@ function renderMain() {
                         const otherInput = document.getElementById(`input-${c}`);
                         const otherClear = document.getElementById(`clear-${c}`);
                         const otherShare = document.getElementById(`share-${c}`);
-                        if (otherInput) { otherInput.value = ''; otherInput.style.fontSize = '1.4rem'; }
+                        if (otherInput) { otherInput.value = ''; otherInput.style.fontSize = ''; }
                         if (otherClear) otherClear.classList.remove('visible');
                         if (otherShare) otherShare.classList.remove('visible');
                     }
@@ -624,10 +744,36 @@ function renderMain() {
                     checkInputEasterEggs(cleanVal, inputEl);
                 }
             }
+            updateEmptyHint();
         });
 
         // 2. Enter key handler
+        // First typed digit after switching currency replaces the converted amount;
+        // operators continue the calculation from it. beforeinput covers keyboard, IME and paste.
+        input.addEventListener('beforeinput', (e) => {
+            const el = e.target;
+            if (!isReplaceArmed(el)) return;
+            disarmReplaceOnType(el);
+            const type = e.inputType || '';
+            if (type.startsWith('delete')) {
+                e.preventDefault();
+                el.value = '';
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            } else if (type.startsWith('insert') && e.data && /^[0-9.,(]/.test(e.data)) {
+                e.preventDefault();
+                el.value = e.data;
+                el.setSelectionRange(el.value.length, el.value.length);
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+                const len = el.value.length;
+                el.setSelectionRange(len, len);
+            }
+        });
+
         input.addEventListener('keydown', (e) => {
+            if (isReplaceArmed(e.target) && /^(Arrow|Home|End|Page)/.test(e.key)) {
+                disarmReplaceOnType(e.target);
+            }
             if (e.key === 'Enter') {
                 e.preventDefault();
                 applyMathResult(e.target);
@@ -639,6 +785,7 @@ function renderMain() {
         // 3. Blur event handler
         input.addEventListener('blur', (e) => {
             if (!isTouchDevice()) {
+                disarmReplaceOnType(e.target);
                 const parentCard = e.target.closest('.currency-card');
                 if (parentCard) parentCard.classList.remove('active-input-card');
                 setTimeout(() => {
@@ -658,16 +805,18 @@ function renderMain() {
         const activeInput = document.getElementById(`input-${currentInputCode}`);
         if (activeInput) {
             activeInput.value = formatExpression(currentInputValue);
-            adjustFontSize(activeInput);
+            updateFormulaState(activeInput);
             const clearBtn = document.getElementById(`clear-${currentInputCode}`);
             if (clearBtn) clearBtn.classList.add('visible');
             const shareBtn = document.getElementById(`share-${currentInputCode}`);
             if (shareBtn) shareBtn.classList.add('visible');
+            adjustFontSize(activeInput);
         }
         recalculate(currentInputCode, currentInputValue);
     }
     
     updateLastUpdateUI();
+    updateEmptyHint();
 }
 
 /**
@@ -778,7 +927,7 @@ function openPrivacyModal() {
     if (!modal) return;
 
     renderPrivacyContent();
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
 }
 
@@ -786,7 +935,7 @@ function closePrivacyModal() {
     triggerHaptic(8);
     const modal = document.getElementById('privacy-modal');
     if (!modal) return;
-    modal.style.display = 'none';
+    hideModal(modal);
     modal.setAttribute('aria-hidden', 'true');
 }
 

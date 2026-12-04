@@ -18,7 +18,7 @@ function openModal(e) {
 
     const modal = document.getElementById('search-modal');
     if (modal) {
-        modal.style.display = 'flex';
+        showModal(modal);
         modal.setAttribute('aria-hidden', 'false');
     }
     filterCurrencies(); 
@@ -27,7 +27,7 @@ function openModal(e) {
 function closeModal() { 
     const modal = document.getElementById('search-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
         const addBtn = document.getElementById('ui-add-btn');
         if (addBtn) addBtn.focus();
@@ -47,12 +47,29 @@ function toggleFavorite(code, shouldAdd) {
         const variants = typeof getCurrencyVariants === 'function' ? getCurrencyVariants(root) : [];
         const variantIds = variants.map(v => v.id);
         const toRemove = new Set([code, root, ...variantIds]);
+        const previousFavorites = [...state.favorites];
 
         state.favorites = state.favorites.filter(c => !toRemove.has(c));
         expandedCurrencyRoots.delete(root);
         if (currentInputCode && toRemove.has(currentInputCode)) {
             currentInputCode = null;
             currentInputValue = '';
+        }
+
+        if (typeof showActionToast === 'function' && previousFavorites.length !== state.favorites.length) {
+            const tt = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : {};
+            const label = typeof getCurrencyDisplayCode === 'function' ? getCurrencyDisplayCode(code) : root;
+            showActionToast(
+                (tt.currencyRemoved || '{code} removed').replace('{code}', label),
+                tt.undo || 'Undo',
+                () => {
+                    state.favorites = previousFavorites;
+                    permanentFavorites = [...state.favorites];
+                    saveState();
+                    renderMain();
+                    filterCurrencies();
+                }
+            );
         }
     }
     state.favorites = [...new Set(state.favorites.filter(Boolean))];
@@ -584,6 +601,18 @@ function filterCurrencies() {
         availableFragment.appendChild(item);
     });
 
+    const addedCount = addedFragment.children.length;
+    const availableCount = availableFragment.children.length;
+
+    // Hide section titles that have nothing under them (e.g. while searching)
+    const addedTitle = document.getElementById('ui-section-added');
+    if (addedTitle) addedTitle.hidden = addedCount === 0;
+    const availableTitle = document.getElementById('ui-section-available');
+    if (availableTitle) availableTitle.hidden = availableCount === 0;
+
+    const searchClear = document.getElementById('search-clear-btn');
+    if (searchClear) searchClear.hidden = !searchBar.value;
+
     addedContainer.innerHTML = '';
     addedContainer.appendChild(addedFragment);
 
@@ -790,6 +819,15 @@ function setupManageListEvents() {
 
     const searchBar = document.getElementById('search-bar');
     if (searchBar) searchBar.addEventListener('input', filterCurrencies);
+
+    const searchClear = document.getElementById('search-clear-btn');
+    if (searchClear && searchBar) {
+        searchClear.addEventListener('click', () => {
+            searchBar.value = '';
+            filterCurrencies();
+            searchBar.focus();
+        });
+    }
 
     const customRateBtn = document.getElementById('btn-open-custom-rate');
     if (customRateBtn) {

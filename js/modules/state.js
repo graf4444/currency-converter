@@ -12,7 +12,8 @@ let state = {
     lastUpdatedTimestamp: 0,
     lastInputCode: null,
     lastInputValue: '',
-    customCurrencies: {}
+    customCurrencies: {},
+    keypadMode: 'simple'
 };
 
 let isQuickMode = false;
@@ -57,6 +58,7 @@ function initSystemSettings() {
         if (!state.rates || typeof state.rates !== 'object') state.rates = {};
         if (!state.customCurrencies || typeof state.customCurrencies !== 'object') state.customCurrencies = {};
         if (typeof state.lastUpdatedTimestamp !== 'number') state.lastUpdatedTimestamp = 0;
+        if (state.keypadMode !== 'simple' && state.keypadMode !== 'calc') state.keypadMode = 'simple';
         if (state.lastInputCode && state.favorites.includes(state.lastInputCode) && typeof state.lastInputValue === 'string' && state.lastInputValue.trim() !== '') {
             currentInputCode = state.lastInputCode;
             currentInputValue = state.lastInputValue;
@@ -107,7 +109,8 @@ function saveState() {
         lastUpdatedTimestamp: state.lastUpdatedTimestamp,
         lastInputCode: isTemporary ? savedLastInputCode : currentInputCode,
         lastInputValue: isTemporary ? savedLastInputValue : currentInputValue,
-        customCurrencies: state.customCurrencies || {}
+        customCurrencies: state.customCurrencies || {},
+        keypadMode: state.keypadMode
     };
 
     localStorage.setItem('conv_max_state', JSON.stringify(stateToSave)); 

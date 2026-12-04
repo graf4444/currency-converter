@@ -169,10 +169,9 @@ function generateShareText(baseCode) {
 
     const baseRate = state.rates[code];
     if (baseRate && state.favorites) {
-        const valInUSD = val / baseRate;
         state.favorites.forEach(c => {
             if (c !== code && state.rates[c]) {
-                const result = valInUSD * state.rates[c];
+                const result = val * (getPairRate(code, c) || 0);
                 const formattedRes = formatConvertedValue(result, c);
                 const targetFlag = getCurrencyFlag(c);
                 const targetLabel = getCurrencyShareLabel(c);
@@ -219,9 +218,8 @@ async function shareBreakdown(baseCode, e) {
     const code = baseCode || currentInputCode || (state.favorites && state.favorites[0]) || 'USD';
     const shareText = generateShareText(code);
     const displayLabel = getCurrencyShareLabel(code);
-    const title = `${displayLabel} Exchange Breakdown`;
-
     const t = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : null;
+    const title = ((t && t.shareTitle) || '{label}: conversion breakdown').replace('{label}', displayLabel);
     const copiedMsg = (t && t.copiedToClipboard) 
         ? t.copiedToClipboard 
         : (state.lang === 'ru' ? 'Расчёт скопирован в буфер обмена' : 'Breakdown copied to clipboard');

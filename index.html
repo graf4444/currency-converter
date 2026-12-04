@@ -147,6 +147,7 @@
         </div>
     </header>
 
+    <p class="empty-hint" id="ui-empty-hint" hidden></p>
     <div id="favorites-container" class="currency-list"></div>
 
     <button class="add-btn" id="ui-add-btn" aria-haspopup="dialog" aria-controls="search-modal">Customize Currency List</button>
@@ -158,7 +159,7 @@
                 <div class="spinner" id="loader" aria-hidden="true"></div>
             </div>
             <div id="last-update"></div>
-            <div id="app-version" class="app-version">v1.25.0 (2026-11-12 19:25)</div>
+            <div id="app-version" class="app-version">v1.26.0 (2026-12-05 01:49)</div>
         </div>
 
         <div class="footer-links">
@@ -169,12 +170,6 @@
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
                 <span id="ui-footer-install-text">Install App</span>
-            </button>
-            <button class="footer-privacy-btn" id="ui-footer-privacy-btn" type="button" aria-haspopup="dialog" aria-controls="privacy-modal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span id="ui-footer-privacy-text">Privacy</span>
             </button>
             <a href="https://github.com/graf4444/currency-converter" target="_blank" class="github-badge">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
@@ -190,7 +185,10 @@
             <h3 id="ui-modal-title">Manage List</h3>
             <button class="close-modal" id="ui-close-btn" aria-label="Close modal">Done</button>
         </div>
-        <input type="text" class="search-input" id="search-bar" placeholder="Search code or name..." aria-label="Search currency by code or name">
+        <div class="search-input-wrap">
+            <input type="text" class="search-input" id="search-bar" placeholder="Search code or name..." aria-label="Search currency by code or name">
+            <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Clear search" hidden>✕</button>
+        </div>
 
         <div class="search-results">
             <button type="button" class="btn-add-custom-currency" id="btn-open-custom-rate">
@@ -260,13 +258,16 @@
 <div class="modal" id="custom-rate-modal" role="dialog" aria-modal="true" aria-labelledby="ui-custom-modal-title" aria-hidden="true">
     <div class="modal-content custom-rate-modal-content">
         <div class="modal-header">
-            <h3 id="ui-custom-modal-title">Фиксация курса</h3>
+            <h3 id="ui-custom-modal-title">Добавить свой курс</h3>
             <button class="close-modal" id="ui-custom-close-btn" aria-label="Close modal">✕</button>
         </div>
 
         <div class="custom-modal-scrollable">
             <div class="form-group">
-                <label class="form-label" id="ui-lbl-rate-calc">Ваш курс</label>
+                <div class="rate-label-row">
+                    <label class="form-label" id="ui-lbl-rate-calc">Ваш курс</label>
+                    <button type="button" class="btn-swap-direction" id="btn-swap-rate-direction" aria-pressed="false">⇄ <span id="ui-swap-rate-label">Наоборот</span></button>
+                </div>
                 <div class="rate-equation-box">
                     <span class="rate-eq-qty">1</span>
 
@@ -386,10 +387,11 @@
     </div>
 </div>
 
-<div class="keypad-container" id="virtual-keypad" aria-label="Calculator Keypad" hidden>
+<div class="keypad-container" id="virtual-keypad" role="group" aria-label="Calculator Keypad" hidden>
     <div class="keypad-header">
         <span class="keypad-title" id="keypad-active-code"></span>
         <div class="keypad-actions">
+            <button class="keypad-mode-btn" id="keypad-mode-btn" type="button" aria-pressed="false"><span id="keypad-mode-label">+−×÷</span></button>
             <button class="keypad-share-btn" id="keypad-share" title="Share Breakdown" aria-label="Share Breakdown">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -397,42 +399,62 @@
                     <line x1="12" y1="2" x2="12" y2="15"></line>
                 </svg>
             </button>
-            <button class="keypad-close-btn" id="keypad-close" title="Close Keypad">✕</button>
+            <button class="keypad-hide-btn" id="keypad-hide-btn" type="button" title="Hide Keypad" aria-label="Hide Keypad">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
         </div>
     </div>
-    <div class="keypad-grid">
-        <button class="key-btn key-action" data-key="C">C</button>
-        <button class="key-btn key-operator" data-key="(">(</button>
-        <button class="key-btn key-operator" data-key=")">)</button>
-        <button class="key-btn key-operator" data-key="/">÷</button>
-        
+    <div class="keypad-grid keypad-grid-simple" data-mode="simple">
         <button class="key-btn key-num" data-key="1">1</button>
         <button class="key-btn key-num" data-key="2">2</button>
         <button class="key-btn key-num" data-key="3">3</button>
-        <button class="key-btn key-operator" data-key="*">×</button>
-        
+        <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
+
         <button class="key-btn key-num" data-key="4">4</button>
         <button class="key-btn key-num" data-key="5">5</button>
         <button class="key-btn key-num" data-key="6">6</button>
-        <button class="key-btn key-operator" data-key="-">−</button>
-        
+        <button class="key-btn key-action" data-key="C">C</button>
+
         <button class="key-btn key-num" data-key="7">7</button>
         <button class="key-btn key-num" data-key="8">8</button>
         <button class="key-btn key-num" data-key="9">9</button>
+        <button class="key-btn key-num key-thousands" data-key="000">000</button>
+
+        <button class="key-btn key-num" data-key=".">.</button>
+        <button class="key-btn key-num key-wide" data-key="0">0</button>
+        <button class="key-btn key-equals key-done" data-key="DONE">✓</button>
+    </div>
+    <div class="keypad-grid keypad-grid-calc" data-mode="calc" hidden>
+        <button class="key-btn key-operator" data-key="(">(</button>
+        <button class="key-btn key-operator" data-key=")">)</button>
+        <button class="key-btn key-operator" data-key="^">xʸ</button>
+        <button class="key-btn key-operator" data-key="/">÷</button>
+
+        <button class="key-btn key-action" data-key="C">C</button>
+        <button class="key-btn key-operator" data-key="%">%</button>
+        <button class="key-btn key-num key-thousands" data-key="000">000</button>
+        <button class="key-btn key-operator" data-key="*">×</button>
+
+        <button class="key-btn key-num" data-key="1">1</button>
+        <button class="key-btn key-num" data-key="2">2</button>
+        <button class="key-btn key-num" data-key="3">3</button>
+        <button class="key-btn key-operator" data-key="-">−</button>
+
+        <button class="key-btn key-num" data-key="4">4</button>
+        <button class="key-btn key-num" data-key="5">5</button>
+        <button class="key-btn key-num" data-key="6">6</button>
         <button class="key-btn key-operator" data-key="+">+</button>
-        
+
+        <button class="key-btn key-num" data-key="7">7</button>
+        <button class="key-btn key-num" data-key="8">8</button>
+        <button class="key-btn key-num" data-key="9">9</button>
+        <button class="key-btn key-equals key-tall" data-key="=">=</button>
+
         <button class="key-btn key-num" data-key=".">.</button>
         <button class="key-btn key-num" data-key="0">0</button>
         <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
-        <button class="key-btn key-equals" data-key="=">=</button>
-    </div>
-    <div class="keypad-footer">
-        <button class="keypad-hide-btn" id="keypad-hide-btn" title="Hide Keypad">
-            <span id="ui-keypad-hide-label">Скрыть</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-        </button>
     </div>
 </div>
 
@@ -477,6 +499,7 @@
 <script src="js/modules/chart.js" defer></script>
 <script src="js/modules/manage-list.js" defer></script>
 <script src="js/modules/ui.js" defer></script>
+<script src="js/modules/privacy-i18n.js" defer></script>
 <script src="js/modules/navigation.js" defer></script>
 <script src="js/modules/install.js" defer></script>
 <script src="js/modules/share.js" defer></script>

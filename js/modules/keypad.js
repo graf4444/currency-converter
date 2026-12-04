@@ -11,45 +11,92 @@ function isCurrencyActive(code, input) {
     return document.activeElement === input;
 }
 
-function getElementDocumentTop(el) {
-    let top = 0;
-    while (el) {
-        top += el.offsetTop || 0;
-        el = el.offsetParent;
-    }
-    return top;
-}
-
+/**
+ * Keeps the active card visible above the keypad. Reserves bottom space equal to the
+ * keypad height so every card (not only the active one) stays reachable by scrolling.
+ */
 function updateListPositionForCard(card, keypad) {
-    const favList = document.getElementById('favorites-container');
-    const headerEl = document.querySelector('header');
-    if (!favList) return;
-
     if (!card) {
-        favList.style.transform = '';
-        if (headerEl) headerEl.style.transform = '';
+        document.body.style.paddingBottom = '';
         return;
     }
 
     const keypadEl = keypad || document.getElementById('virtual-keypad');
     const keypadHeight = (keypadEl && keypadEl.offsetHeight > 0) ? keypadEl.offsetHeight : 340;
+    document.body.style.paddingBottom = `${keypadHeight + 16}px`;
+
     const safeBottom = window.innerHeight - keypadHeight - 16;
+    const rect = card.getBoundingClientRect();
 
-    // Use invariant DOM layout positions (offsetTop) that never drift or accumulate errors
-    const cardTop = getElementDocumentTop(card);
-    const cardBottom = cardTop + card.offsetHeight;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
+    if (rect.bottom > safeBottom) {
+        window.scrollBy({ top: Math.round(rect.bottom - safeBottom), behavior: 'smooth' });
+    } else if (rect.top < 8) {
+        window.scrollBy({ top: Math.round(rect.top - 8), behavior: 'smooth' });
+    }
+}
 
-    const naturalCardBottom = cardBottom - scrollY;
+/**
+ * Marks an input so that the next typed digit replaces its value instead of appending.
+ * Operators keep the value (continue the calculation from the converted amount).
+ */
+function armReplaceOnType(input) {
+    document.querySelectorAll('.currency-input.replace-pending').forEach(el => {
+        if (el !== input) disarmReplaceOnType(el);
+    });
+    if (!input || !input.value) return;
+    input.dataset.replaceOnType = '1';
+    input.classList.add('replace-pending');
+}
 
-    if (naturalCardBottom > safeBottom) {
-        const shift = Math.round(naturalCardBottom - safeBottom);
-        const transformVal = `translateY(-${shift}px)`;
-        favList.style.transform = transformVal;
-        if (headerEl) headerEl.style.transform = transformVal;
-    } else {
-        favList.style.transform = '';
-        if (headerEl) headerEl.style.transform = '';
+function disarmReplaceOnType(input) {
+    if (!input) return;
+    delete input.dataset.replaceOnType;
+    input.classList.remove('replace-pending');
+}
+
+function isReplaceArmed(input) {
+    return Boolean(input && input.dataset.replaceOnType === '1');
+}
+
+// Any caret move or selection made by the user (drag, double-click, arrows, long-press)
+// switches the field to in-place editing, so formulas can be edited anywhere.
+document.addEventListener('selectionchange', () => {
+    const el = document.activeElement;
+    if (!el || !el.classList || !el.classList.contains('currency-input') || !isReplaceArmed(el)) return;
+    const len = el.value.length;
+    if (el.selectionStart !== len || el.selectionEnd !== len) disarmReplaceOnType(el);
+});
+
+// Keypad layout: 'simple' (amount entry) or 'calc' (all operators); the user's choice lives in state.keypadMode
+let keypadViewMode = null;
+
+function applyKeypadMode(mode) {
+    mode = mode || keypadViewMode || state.keypadMode || 'simple';
+    keypadViewMode = mode;
+    document.querySelectorAll('.keypad-grid[data-mode]').forEach(grid => {
+        grid.hidden = grid.dataset.mode !== mode;
+    });
+    const btn = document.getElementById('keypad-mode-btn');
+    if (btn) {
+        const t = (typeof i18n !== 'undefined' && i18n[state.lang]) || {};
+        const isCalc = mode === 'calc';
+        const title = isCalc ? (t.keypadSimpleMode || 'Number pad') : (t.keypadCalcMode || 'Calculator');
+        btn.setAttribute('aria-pressed', String(isCalc));
+        btn.setAttribute('title', title);
+        btn.setAttribute('aria-label', title);
+        const label = document.getElementById('keypad-mode-label');
+        if (label) label.textContent = isCalc ? '123' : '+−×÷';
+    }
+}
+
+function setKeypadMode(mode) {
+    state.keypadMode = mode;
+    if (typeof debouncedSaveState === 'function') debouncedSaveState();
+    else saveState();
+    applyKeypadMode(mode);
+    const keypad = document.getElementById('virtual-keypad');
+    if (activeInputEl && keypad && document.body.classList.contains('has-keypad-open')) {
+        updateListPositionForCard(activeInputEl.closest('.currency-card'), keypad);
     }
 }
 
@@ -63,16 +110,23 @@ function openVirtualKeypad(input) {
         if (kp) kp.classList.remove('is-closing');
     }
     
+    const keypad = document.getElementById('virtual-keypad');
+    const sameInputAlreadyOpen = activeInputEl === input && keypad &&
+        !keypad.hasAttribute('hidden') && keypad.classList.contains('is-visible');
+
     activeInputEl = input;
     currentInputCode = input.dataset.code;
     const code = currentInputCode;
-    const keypad = document.getElementById('virtual-keypad');
     const titleEl = document.getElementById('keypad-active-code');
 
-    try {
-        const valLen = input.value.length;
-        input.setSelectionRange(valLen, valLen);
-    } catch (_) {}
+    // Keep the caret where the user tapped when re-tapping the field being edited;
+    // only a freshly opened currency starts with the caret at the end.
+    if (!sameInputAlreadyOpen) {
+        try {
+            const valLen = input.value.length;
+            input.setSelectionRange(valLen, valLen);
+        } catch (_) {}
+    }
     
     if (keypad) {
         if (titleEl) {
@@ -93,7 +147,10 @@ function openVirtualKeypad(input) {
         document.querySelectorAll('.currency-card').forEach(card => card.classList.remove('active-input-card'));
         const parentCard = input.closest('.currency-card');
         if (parentCard) parentCard.classList.add('active-input-card');
-        
+
+        // A field that already holds a formula needs the operators, whatever the saved preference
+        applyKeypadMode(isFormulaValue(input.value) ? 'calc' : state.keypadMode);
+
         if (useCustomKeypad) {
             if (isTouchDevice()) {
                 input.setAttribute('inputmode', 'none');
@@ -183,8 +240,13 @@ function closeVirtualKeypad() {
     }
 
     if (activeInputEl) {
+        // Finish a pending expression (e.g. "4 515,68*2") instead of leaving it unevaluated
+        if (/[+\-*/()%^]/.test(activeInputEl.value) && typeof applyMathResult === 'function') {
+            applyMathResult(activeInputEl);
+        }
         try { activeInputEl.blur(); } catch (_) {}
     }
+    disarmReplaceOnType(activeInputEl);
     activeInputEl = null;
 }
 
@@ -211,7 +273,25 @@ function handleKeypadPress(key) {
     
     triggerHaptic(key === '=' || key === 'C' ? 16 : 10);
 
+    if (isReplaceArmed(input)) {
+        disarmReplaceOnType(input);
+        if (/^[0-9.(]$/.test(key) || key === 'BACKSPACE') {
+            // First digit after switching currency starts a new amount
+            input.value = '';
+            input.setSelectionRange(0, 0);
+            if (key === 'BACKSPACE') {
+                currentInputValue = '';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                return;
+            }
+        } else {
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+        }
+    }
+
     if (key === 'C') {
+        disarmReplaceOnType(input);
         input.value = '';
         currentInputValue = '';
         input.setSelectionRange(0, 0);
@@ -221,7 +301,17 @@ function handleKeypadPress(key) {
     }
     
     if (key === '=') {
-        applyMathResult(input);
+        // Only a formula is "finished" by '='; on a plain amount a stray tap next to ⌫ keeps the keypad open
+        if (isFormulaValue(input.value)) {
+            const solvable = evaluateMathExpression(input.value.replace(/\s/g, '').replace(/,/g, '.')) !== null;
+            applyMathResult(input);
+            if (solvable) closeVirtualKeypad();
+        }
+        return;
+    }
+
+    if (key === 'DONE') {
+        if (isFormulaValue(input.value)) applyMathResult(input);
         closeVirtualKeypad();
         return;
     }
@@ -259,7 +349,7 @@ function handleKeypadPress(key) {
             newRaw = before + after;
         }
 
-        let cleanVal = newRaw.replace(/,/g, '.').replace(/\s/g, '').replace(/[^0-9.\+\-\*\/\(\)]/g, '');
+        let cleanVal = newRaw.replace(/,/g, '.').replace(/\s/g, '').replace(/[^0-9.\+\-\*\/\(\)%^]/g, '');
         let formatted = formatExpression(cleanVal);
         input.value = formatted;
         currentInputValue = cleanVal;
@@ -271,10 +361,12 @@ function handleKeypadPress(key) {
     } else {
         const before = val.slice(0, start);
         const after = val.slice(end);
-        const targetNonSpaces = countNonSpaces(before) + 1;
+        // "000" only extends a number; on its own it would just be leading zeros
+        if (key === '000' && !/\d\s*$/.test(before)) return;
+        const targetNonSpaces = countNonSpaces(before) + key.length;
         const newRaw = before + key + after;
 
-        let cleanVal = newRaw.replace(/,/g, '.').replace(/\s/g, '').replace(/[^0-9.\+\-\*\/\(\)]/g, '');
+        let cleanVal = newRaw.replace(/,/g, '.').replace(/\s/g, '').replace(/[^0-9.\+\-\*\/\(\)%^]/g, '');
         let formatted = formatExpression(cleanVal);
         input.value = formatted;
         currentInputValue = cleanVal;
@@ -303,6 +395,25 @@ function setupKeypadEvents() {
         keypad.addEventListener('pointerdown', dropClosingEvent, true);
     }
 
+    // Holding backspace keeps deleting, speeding up after a few characters
+    let repeatTimer = null;
+    const stopRepeat = () => {
+        if (repeatTimer) clearTimeout(repeatTimer);
+        repeatTimer = null;
+    };
+    const startRepeat = (key) => {
+        stopRepeat();
+        let count = 0;
+        const tick = () => {
+            if (isClosingKeypad || !document.body.classList.contains('has-keypad-open')) return stopRepeat();
+            handleKeypadPress(key);
+            count++;
+            repeatTimer = setTimeout(tick, count < 8 ? 90 : 45);
+        };
+        repeatTimer = setTimeout(tick, 400);
+    };
+    ['pointerup', 'pointercancel', 'blur'].forEach(type => window.addEventListener(type, stopRepeat));
+
     document.querySelectorAll('.key-btn').forEach(btn => {
         const handlePress = (e) => {
             e.preventDefault();
@@ -310,9 +421,11 @@ function setupKeypadEvents() {
             if (isClosingKeypad) return;
             const key = btn.dataset.key;
             handleKeypadPress(key);
+            if (key === 'BACKSPACE') startRepeat(key);
         };
 
         btn.addEventListener('pointerdown', handlePress);
+        btn.addEventListener('pointerleave', stopRepeat);
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -347,6 +460,22 @@ function setupKeypadEvents() {
             e.stopPropagation();
         });
         keypadHideBtn.addEventListener('click', handleHide);
+    }
+
+    const keypadModeBtn = document.getElementById('keypad-mode-btn');
+    if (keypadModeBtn) {
+        keypadModeBtn.addEventListener('pointerdown', (e) => {
+            // Keep focus (and the caret) in the field being edited
+            e.preventDefault();
+            e.stopPropagation();
+        });
+        keypadModeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isClosingKeypad) return;
+            triggerHaptic(10);
+            setKeypadMode(keypadViewMode === 'calc' ? 'simple' : 'calc');
+        });
     }
 
     // Close keypad when clicking outside input fields, cards, or keypad

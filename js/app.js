@@ -23,8 +23,9 @@ function dismissSplashScreen() {
 
     const startTime = window.__splashStartTime || Date.now();
     const elapsed = Date.now() - startTime;
-    // Fast, smooth dismiss on fresh cold start (prevents double splash delay and visual flash)
-    const delay = Math.max(0, 320 - elapsed);
+    // Let the 0.9s slot roll finish and settle before fading out
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = reduceMotion ? 0 : Math.max(0, 1050 - elapsed);
 
     setTimeout(() => {
         if (window.__splashMinigameActive) return;

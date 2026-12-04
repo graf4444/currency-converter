@@ -9,6 +9,7 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 
 ## 📑 Table of Contents
 
+- [v1.26.0 (2026-12-05) — Calculator Keypad, Correct Custom Rates & Mobile UX Polish](#v1260-2026-12-05)
 - [v1.25.0 (2026-11-12) — Keypad Tap-Through Fix, Instant Deletions & Mobile Layout Polish](#v1250-2026-11-12)
 - [v1.24.0 (2026-11-10) — Touch Responsiveness, Zero-Delay Startup & In-Place DOM Sync](#v1240-2026-11-10)
 - [v1.23.0 (2026-11-04) — Interactive Easter Eggs, Adaptive Rate Pills & UI Refinements](#v1230-2026-11-04)
@@ -21,6 +22,34 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 - [v1.13.0 – v1.9.0 — Custom Keypad, Splash Screen & Themes](#v1130--v190)
 - [v1.6.0 (2026-10-25) — PWA Installation Modal & Private Analytics](#v160-2026-10-25)
 - [v1.0.0 (2026-10-21) — Initial Stable Release](#v100-2026-10-21)
+
+---
+
+## [v1.26.0] — 2026-12-05
+
+This release introduces a two-mode virtual keypad with a full calculator, makes custom exchange rates mathematically correct and easier to enter, gives amounts more room on mobile, and fixes a series of UX inconsistencies found in a full interface audit.
+
+### 🧮 1. Number Pad & Calculator Keypad
+- **Two Keypad Modes:** A simple number pad (digits, `000`, `⌫`, `C`, `✓`) and a calculator mode with `(` `)`, `÷ × − +`, `%`, power `xʸ` and `=`. The chosen mode is remembered (`state.keypadMode`) and switched from the keypad header; formulas always open in calculator mode.
+- **Percent & Power:** `calculator.js` now supports postfix `%` (`100+12%` = 112, `200*15%` = 30) and right-associative `^` (`1000*(1+12%)^3`).
+- **Hold-to-Delete & Smart Keys:** Holding `⌫` repeats deletion with acceleration; `000` is only accepted after a digit; `=` evaluates formulas without closing the keypad, `✓` applies and closes.
+- **Fitting Header:** The keypad header wraps the currency name onto two lines and uses a compact icon close button, so long names are no longer cut off.
+
+### 💱 2. Correct & Clearer Custom Rates
+- **Pair-Scoped Rates:** A custom rate now applies only between its currency and the currency it was set against (`getPairRate()`); all other currencies convert at the market rate instead of inheriting a distorted cross rate.
+- **Reverse Entry (`⇄`):** Rates can be entered in either direction (`1 USD = 90 RUB` or `1 RUB = 0.011 USD`), with an exact round trip when toggling; rates below 0.1 open in reverse automatically.
+- **Market Deviation:** Custom cards show how far the rate deviates from the market (e.g. `+7.9%`), updated on every rate refresh.
+- **No Overlaps:** Rate pills stack under the currency code and truncate gracefully; the rate editor fits 320 px screens.
+
+### 📐 3. More Room for Numbers
+- **Rebalanced Rows:** The flag/code column is capped at 40% of the card, giving amounts the remaining width; flags, codes and amounts are larger.
+- **Precise Auto-Fit:** `adjustFontSize()` measures text on a canvas and refits on width changes via a shared `ResizeObserver` (`observeInputFit()`), so numbers never overflow next to action buttons.
+
+### ✨ 4. UX Audit & Consistency Fixes
+- **In-Place Editing:** The first digit after switching currency replaces the amount; moving the caret switches to in-place editing. Formulas get a full-width row with a live total.
+- **Locale Numbers:** Locale decimal separators, consistent decimals, `=` results rounded exactly like the preview, RTL and `html lang` fixes.
+- **Smooth Transitions:** The startup splash now plays its full slot animation, and all modals animate out on close (`hideModal()`), respecting reduced motion.
+- **Accessibility & Localization:** 44 px touch targets, better contrast, inline rate validation, undo on remove, search clear button, privacy modal and share sheet title in all 13 languages.
 
 ---
 

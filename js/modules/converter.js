@@ -34,8 +34,6 @@ function recalculate(activeCode, rawValue) {
         return;
     }
     
-    const valueInUSD = parsedVal / state.rates[activeCode];
-
     state.favorites.forEach(code => {
         if (code !== activeCode) {
             const input = document.getElementById(`input-${code}`);
@@ -50,11 +48,10 @@ function recalculate(activeCode, rawValue) {
                     return;
                 }
 
-                const result = valueInUSD * state.rates[code];
+                const result = parsedVal * (getPairRate(activeCode, code) || 0);
                 input.value = parsedVal === 0 ? '' : formatConvertedValue(result, code);
-                
-                adjustFontSize(input);
-                
+                if (typeof updateFormulaState === 'function') updateFormulaState(input);
+
                 if (clearBtn) {
                     if (input.value !== '') clearBtn.classList.add('visible');
                     else clearBtn.classList.remove('visible');
@@ -64,9 +61,11 @@ function recalculate(activeCode, rawValue) {
                     if (input.value !== '') shareBtn.classList.add('visible');
                     else shareBtn.classList.remove('visible');
                 }
+                adjustFontSize(input);
             }
         }
     });
+    if (typeof updateEmptyHint === 'function') updateEmptyHint();
 }
 
 /**
@@ -85,9 +84,11 @@ function clearAllInputs(e) {
         const shareBtn = document.getElementById(`share-${c}`);
         if (input) {
             input.value = '';
-            input.style.fontSize = '1.4rem';
+            input.style.fontSize = '';
+            if (typeof updateFormulaState === 'function') updateFormulaState(input);
         }
         if (clearBtn) clearBtn.classList.remove('visible');
         if (shareBtn) shareBtn.classList.remove('visible');
     });
+    if (typeof updateEmptyHint === 'function') updateEmptyHint();
 }

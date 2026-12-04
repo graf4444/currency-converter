@@ -7,11 +7,24 @@
  * Formats mathematical expression numbers with space thousand separators.
  * E.g., "1234567.89+5000" -> "1 234 567.89+5 000"
  */
+// Languages that write the decimal separator as a comma (12 345,67)
+const COMMA_DECIMAL_LANGS = ['ru', 'es', 'fr', 'de', 'it', 'pt', 'tr'];
+
+/**
+ * Returns the decimal separator for the current UI language.
+ * Thousands are always grouped with spaces, so ',' and '.' are never ambiguous.
+ */
+function getDecimalSeparator() {
+    const lang = (typeof state !== 'undefined' && state && state.lang) ? state.lang : 'en';
+    return COMMA_DECIMAL_LANGS.includes(lang) ? ',' : '.';
+}
+
 function formatExpression(str) {
     if (!str) return '';
-    return str.replace(/(\d+)(\.\d*)?/g, (match, intPart, decPart) => {
+    const sep = getDecimalSeparator();
+    return String(str).replace(/(\d+)([.,]\d*)?/g, (match, intPart, decPart) => {
         const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-        return formattedInt + (decPart !== undefined ? decPart : '');
+        return formattedInt + (decPart !== undefined ? sep + decPart.slice(1) : '');
     });
 }
 
@@ -62,12 +75,46 @@ function formatConvertedValue(result, code) {
 
     if (digits > 2) {
         formatted = formatted.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
+    } else {
+        // Whole amounts are shown without a ".00" tail (100 instead of 100.00)
+        formatted = formatted.replace(/\.00$/, '');
     }
     return formatNumberString(formatted);
 }
 
+/**
+ * Shows a modal overlay, cancelling a close animation that may still be running.
+ *
+ * @param {HTMLElement} modal
+ */
+function showModal(modal) {
+    if (!modal) return;
+    clearTimeout(modal._closeTimer);
+    modal.classList.remove('is-closing');
+    modal.style.display = 'flex';
+}
+
+/**
+ * Hides a modal overlay after its closing animation (instantly with reduced motion).
+ *
+ * @param {HTMLElement} modal
+ */
+function hideModal(modal) {
+    if (!modal || modal.style.display === 'none' || modal.classList.contains('is-closing')) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !modal.style.display) {
+        modal.style.display = 'none';
+        return;
+    }
+    modal.classList.add('is-closing');
+    modal._closeTimer = setTimeout(() => {
+        modal.classList.remove('is-closing');
+        modal.style.display = 'none';
+    }, 200);
+}
+
 function parseCleanNumber(str) {
-    return str.replace(/\s/g, '');
+    return String(str).replace(/\s/g, '').replace(/,/g, '.');
 }
 
 /**
@@ -80,24 +127,56 @@ function adjustFontSize(input) {
     const len = val.length;
     const w = window.innerWidth;
 
-    if (w <= 360) {
-        if (len > 15) input.style.fontSize = '0.72rem';
-        else if (len > 12) input.style.fontSize = '0.80rem';
-        else if (len > 9) input.style.fontSize = '0.90rem';
-        else if (len > 6) input.style.fontSize = '1.00rem';
-        else input.style.fontSize = '1.10rem';
-    } else if (w <= 440) {
-        if (len > 16) input.style.fontSize = '0.74rem';
-        else if (len > 13) input.style.fontSize = '0.84rem';
-        else if (len > 10) input.style.fontSize = '0.94rem';
-        else if (len > 7) input.style.fontSize = '1.04rem';
-        else input.style.fontSize = '1.15rem';
-    } else {
-        if (len > 16) input.style.fontSize = '0.78rem';
-        else if (len > 12) input.style.fontSize = '0.92rem';
-        else if (len > 9) input.style.fontSize = '1.05rem';
-        else input.style.fontSize = '1.18rem';
+    // Formula mode: the input spans the full card width, so keep text readable
+    // and let the field scroll (caret is kept in view) instead of shrinking further.
+    const card = input.closest ? input.closest('.currency-card') : null;
+    if (card && card.classList.contains('has-formula')) {
+        // Pick the largest readable size that fits; past the smallest one the field scrolls
+        const sizes = ['1.1rem', '1rem', '0.92rem'];
+        for (const size of sizes) {
+            input.style.fontSize = size;
+            if (input.scrollWidth <= input.clientWidth + 1) break;
+        }
+        return;
     }
+
+    // Largest size (in 0.02rem steps) whose text width fits the field, measured on a canvas to avoid reflow
+    const avail = input.clientWidth;
+    if (len === 0 || avail <= 0) { input.style.fontSize = ''; return; }
+    const maxRem = w <= 360 ? 1.35 : 1.5;
+    const minRem = 0.74;
+    const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const cs = getComputedStyle(input);
+    const ctx = adjustFontSize._ctx || (adjustFontSize._ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    const textPx100 = ctx.measureText(val).width;
+    const fitRem = textPx100 > 0 ? ((avail - 2) * 0.96 / textPx100) * 100 / rootPx : maxRem;
+    let rem = Math.max(minRem, Math.min(maxRem, Math.floor(fitRem * 50) / 50));
+    input.style.fontSize = `${rem}rem`;
+    // Canvas ignores tabular-nums, so step down if the real text still overflows
+    while (rem > minRem && input.scrollWidth > input.clientWidth + 1) {
+        rem = Math.max(minRem, Math.round((rem - 0.04) * 100) / 100);
+        input.style.fontSize = `${rem}rem`;
+    }
+}
+
+/**
+ * Re-fits an input's font whenever its width changes (action buttons appearing, resize, rotation).
+ */
+function observeInputFit(input) {
+    if (typeof ResizeObserver === 'undefined') return;
+    if (!observeInputFit._ro) {
+        observeInputFit._ro = new ResizeObserver(entries => {
+            for (const entry of entries) {
+                const el = entry.target;
+                const w = Math.round(entry.contentRect.width);
+                if (el._fitWidth === w) continue;
+                el._fitWidth = w;
+                adjustFontSize(el);
+            }
+        });
+    }
+    observeInputFit._ro.observe(input);
 }
 
 /**
@@ -158,11 +237,12 @@ function triggerHaptic(duration = 10) {
  * Checks whether current device has touch capabilities.
  */
 function isTouchDevice() {
-    return (
-        'ontouchstart' in window ||
-        (Boolean(navigator.maxTouchPoints) && navigator.maxTouchPoints > 0) ||
-        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
-    );
+    // Primary input is touch (phones/tablets). Touch-enabled laptops with a mouse/trackpad
+    // as the primary pointer use the physical keyboard instead of the virtual keypad.
+    if (window.matchMedia) {
+        return window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(hover: none)').matches;
+    }
+    return 'ontouchstart' in window;
 }
 
 /**

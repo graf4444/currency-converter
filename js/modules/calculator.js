@@ -1,6 +1,6 @@
 // ============================================================
 // CALCULATOR & MATH EXPRESSION EVALUATOR
-// Safe arithmetic evaluation (+, -, *, /, parentheses) without eval().
+// Safe arithmetic evaluation (+, -, *, /, %, ^, parentheses) without eval().
 // ============================================================
 
 let isDivideByZeroOccurred = false;
@@ -17,14 +17,14 @@ function evaluateMathExpression(expr) {
     if (!expr || typeof expr !== 'string') return null;
 
     let clean = expr.replace(/\s+/g, '').replace(/,/g, '.');
-    if (!clean || !/^[0-9.+\-*/()]+$/.test(clean)) return null;
+    if (!clean || !/^[0-9.+\-*/()%^]+$/.test(clean)) return null;
 
     // Tokenizer
     const tokens = [];
     let i = 0;
     while (i < clean.length) {
         const char = clean[i];
-        if ('+-*/()'.includes(char)) {
+        if ('+-*/()%^'.includes(char)) {
             tokens.push(char);
             i++;
         } else if (/[0-9.]/.test(char)) {
@@ -41,6 +41,9 @@ function evaluateMathExpression(expr) {
     }
 
     let tokenIndex = 0;
+    // Set when the last parsed term is a bare percentage ("3%"), so "a + 3%" means a + 3% of a
+    let termIsPercent = false;
+    let factorIsPercent = false;
 
     function peek() {
         return tokens[tokenIndex];
@@ -56,8 +59,9 @@ function evaluateMathExpression(expr) {
 
         while (peek() === '+' || peek() === '-') {
             const op = get();
-            const right = parseTerm();
+            let right = parseTerm();
             if (right === null) return null;
+            if (termIsPercent) right = left * right;
             left = op === '+' ? left + right : left - right;
         }
         return left;
@@ -66,11 +70,13 @@ function evaluateMathExpression(expr) {
     function parseTerm() {
         let left = parseFactor();
         if (left === null) return null;
+        termIsPercent = factorIsPercent;
 
         while (peek() === '*' || peek() === '/') {
             const op = get();
             const right = parseFactor();
             if (right === null) return null;
+            termIsPercent = false;
             if (op === '/') {
                 if (right === 0) {
                     isDivideByZeroOccurred = true;
@@ -85,15 +91,34 @@ function evaluateMathExpression(expr) {
     }
 
     function parseFactor() {
+        let value = parsePrimary();
+        factorIsPercent = false;
+        if (value === null) return null;
+        while (peek() === '%') {
+            get();
+            value = value / 100;
+            factorIsPercent = true;
+        }
+        if (peek() === '^') {
+            get();
+            const exponent = parseFactor();
+            if (exponent === null) return null;
+            value = Math.pow(value, exponent);
+            factorIsPercent = false;
+        }
+        return value;
+    }
+
+    function parsePrimary() {
         const next = peek();
 
         if (next === '+') {
             get();
-            return parseFactor();
+            return parsePrimary();
         }
         if (next === '-') {
             get();
-            const factor = parseFactor();
+            const factor = parsePrimary();
             return factor !== null ? -factor : null;
         }
         if (next === '(') {
@@ -138,17 +163,10 @@ function formatMathResult(value, code) {
         ? getCurrencyDisplayDigits(value, code) 
         : 2;
 
-    // Round off IEEE-754 precision noise at 10 decimals
     const roundedClean = parseFloat(value.toFixed(10));
-    const roundedStr = roundedClean.toString();
-
-    const isCrypto = ['BTC', 'ETH', 'TON', 'SOL', 'USDT', 'DOGE', 'XRP', 'BNB'].includes(code);
-    const maxCleanDecimals = isCrypto ? Math.max(digits, 6) : Math.max(digits, 4);
-
-    const decPart = roundedStr.includes('.') ? roundedStr.split('.')[1] : '';
-
-    if (decPart.length <= maxCleanDecimals) {
-        return roundedStr;
+    const decPart = roundedClean.toString().split('.')[1] || '';
+    if (decPart.length <= digits) {
+        return roundedClean.toString();
     }
 
     let formatted = value.toFixed(digits);
@@ -165,7 +183,7 @@ function applyMathResult(input) {
     if (!input) return;
     
     const code = input.dataset.code;
-    const rawValue = input.value.replace(/\s/g, '');
+    const rawValue = input.value.replace(/\s/g, '').replace(/,/g, '.');
     
     const calculated = evaluateMathExpression(rawValue);
     
@@ -173,6 +191,7 @@ function applyMathResult(input) {
         const cleanStr = formatMathResult(calculated, code);
         const formatted = formatExpression(cleanStr);
         input.value = formatted;
+        if (typeof updateFormulaState === 'function') updateFormulaState(input);
         
         currentInputCode = code;
         currentInputValue = cleanStr;
@@ -180,6 +199,7 @@ function applyMathResult(input) {
         
         adjustFontSize(input);
         recalculate(code, cleanStr);
+        if (typeof updateEmptyHint === 'function') updateEmptyHint();
     } else if (isDivideByZeroOccurred || /\/\s*0(?![.0-9])/.test(rawValue)) {
         if (typeof triggerDivideByZeroEasterEgg === 'function') {
             triggerDivideByZeroEasterEgg(input);

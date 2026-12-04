@@ -58,7 +58,7 @@ async function openChartModal(code) {
     if (lblHigh) lblHigh.textContent = t.high || 'High';
     if (lblLow) lblLow.textContent = t.low || 'Low';
     
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
     
     updateChartData();
@@ -68,7 +68,7 @@ function closeChartModal() {
     triggerHaptic(8);
     const modal = document.getElementById('chart-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
     }
 }
