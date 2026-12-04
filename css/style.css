@@ -70,14 +70,15 @@ h1 { font-size: 1.5rem; font-weight: 700; }
 .currency-meta {
     display: flex;
     align-items: center;
-    gap: 9px;
-    flex: 1 1 auto;
+    gap: 8px;
+    flex: 0 0 auto;
     min-width: 0;
+    max-width: 40%;
     user-select: none;
 }
 .flag {
-    font-size: 1.65rem;
-    width: 32px;
+    font-size: 1.55rem;
+    width: 28px;
     text-align: center;
     display: inline-block;
     flex-shrink: 0;
@@ -102,9 +103,9 @@ h1 { font-size: 1.5rem; font-weight: 700; }
     width: auto;
     flex-shrink: 0;
 }
-.c-code { font-weight: 700; font-size: 1.05rem; flex-shrink: 0; line-height: 1.2; }
+.c-code { font-weight: 700; font-size: 1.15rem; flex-shrink: 0; line-height: 1.2; }
 .c-name {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     line-height: 1.25;
     white-space: nowrap;
@@ -116,9 +117,8 @@ h1 { font-size: 1.5rem; font-weight: 700; }
     display: flex;
     align-items: center;
     gap: 4px;
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     min-width: 0;
-    max-width: 48%;
     justify-content: flex-end;
 }
 .currency-input {
@@ -126,7 +126,7 @@ h1 { font-size: 1.5rem; font-weight: 700; }
     border: none;
     color: var(--text);
     padding: 2px 0;
-    font-size: 1.15rem;
+    font-size: 1.5rem;
     text-align: right;
     width: 100%;
     min-width: 36px;
@@ -4106,6 +4106,7 @@ header .controls { flex-shrink: 0; }
 
 /* Formula mode: long expressions get the whole card width plus a live total */
 .currency-card.has-formula { flex-wrap: wrap; row-gap: 6px; }
+.currency-card.has-formula .currency-meta { max-width: none; }
 .currency-card.has-formula .right-block {
     order: 2;
     flex: 1 1 100%;

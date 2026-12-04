@@ -1,7 +1,7 @@
 // Application version & build configuration (can be edited manually or via build script)
 const APP_CONFIG = {
-    version: '1.25.1',
-    buildTime: '2026-12-05 00:26'
+    version: '1.25.2',
+    buildTime: '2026-12-05 00:48'
 };
 
 // UI localization constants grouped by semantic category for human readability & maintenance

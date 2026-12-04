@@ -592,6 +592,8 @@ function renderMain() {
     container.appendChild(fragment);
 
     document.querySelectorAll('.currency-input').forEach(input => {
+        observeInputFit(input);
+
         // Track pointerdown to determine if this is first tap on this currency
         input.addEventListener('pointerdown', () => {
             const code = input.dataset.code;
@@ -669,13 +671,6 @@ function renderMain() {
                 inputEl.setSelectionRange(newPos, newPos);
             }
             
-            updateFormulaState(inputEl);
-            adjustFontSize(inputEl);
-            keepCaretVisible(inputEl);
-            
-            currentInputCode = inputEl.dataset.code;
-            currentInputValue = cleanVal;
-            
             const clearBtn = document.getElementById(`clear-${inputEl.dataset.code}`);
             if (clearBtn) {
                 if (cleanVal !== '') clearBtn.classList.add('visible');
@@ -687,6 +682,13 @@ function renderMain() {
                 else shareBtn.classList.remove('visible');
             }
 
+            updateFormulaState(inputEl);
+            adjustFontSize(inputEl);
+            keepCaretVisible(inputEl);
+
+            currentInputCode = inputEl.dataset.code;
+            currentInputValue = cleanVal;
+
             if (cleanVal.trim() === '') {
                 currentInputValue = '';
                 if (typeof debouncedSaveState === 'function') debouncedSaveState();
@@ -696,7 +698,7 @@ function renderMain() {
                         const otherInput = document.getElementById(`input-${c}`);
                         const otherClear = document.getElementById(`clear-${c}`);
                         const otherShare = document.getElementById(`share-${c}`);
-                        if (otherInput) { otherInput.value = ''; otherInput.style.fontSize = '1.4rem'; }
+                        if (otherInput) { otherInput.value = ''; otherInput.style.fontSize = ''; }
                         if (otherClear) otherClear.classList.remove('visible');
                         if (otherShare) otherShare.classList.remove('visible');
                     }
@@ -777,11 +779,11 @@ function renderMain() {
         if (activeInput) {
             activeInput.value = formatExpression(currentInputValue);
             updateFormulaState(activeInput);
-            adjustFontSize(activeInput);
             const clearBtn = document.getElementById(`clear-${currentInputCode}`);
             if (clearBtn) clearBtn.classList.add('visible');
             const shareBtn = document.getElementById(`share-${currentInputCode}`);
             if (shareBtn) shareBtn.classList.add('visible');
+            adjustFontSize(activeInput);
         }
         recalculate(currentInputCode, currentInputValue);
     }

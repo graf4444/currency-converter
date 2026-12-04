@@ -109,24 +109,43 @@ function adjustFontSize(input) {
         return;
     }
 
-    if (w <= 360) {
-        if (len > 15) input.style.fontSize = '0.72rem';
-        else if (len > 12) input.style.fontSize = '0.80rem';
-        else if (len > 9) input.style.fontSize = '0.90rem';
-        else if (len > 6) input.style.fontSize = '1.00rem';
-        else input.style.fontSize = '1.10rem';
-    } else if (w <= 440) {
-        if (len > 16) input.style.fontSize = '0.74rem';
-        else if (len > 13) input.style.fontSize = '0.84rem';
-        else if (len > 10) input.style.fontSize = '0.94rem';
-        else if (len > 7) input.style.fontSize = '1.04rem';
-        else input.style.fontSize = '1.15rem';
-    } else {
-        if (len > 16) input.style.fontSize = '0.78rem';
-        else if (len > 12) input.style.fontSize = '0.92rem';
-        else if (len > 9) input.style.fontSize = '1.05rem';
-        else input.style.fontSize = '1.18rem';
+    // Largest size (in 0.02rem steps) whose text width fits the field, measured on a canvas to avoid reflow
+    const avail = input.clientWidth;
+    if (len === 0 || avail <= 0) { input.style.fontSize = ''; return; }
+    const maxRem = w <= 360 ? 1.35 : 1.5;
+    const minRem = 0.74;
+    const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const cs = getComputedStyle(input);
+    const ctx = adjustFontSize._ctx || (adjustFontSize._ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    const textPx100 = ctx.measureText(val).width;
+    const fitRem = textPx100 > 0 ? ((avail - 2) * 0.96 / textPx100) * 100 / rootPx : maxRem;
+    let rem = Math.max(minRem, Math.min(maxRem, Math.floor(fitRem * 50) / 50));
+    input.style.fontSize = `${rem}rem`;
+    // Canvas ignores tabular-nums, so step down if the real text still overflows
+    while (rem > minRem && input.scrollWidth > input.clientWidth + 1) {
+        rem = Math.max(minRem, Math.round((rem - 0.04) * 100) / 100);
+        input.style.fontSize = `${rem}rem`;
     }
+}
+
+/**
+ * Re-fits an input's font whenever its width changes (action buttons appearing, resize, rotation).
+ */
+function observeInputFit(input) {
+    if (typeof ResizeObserver === 'undefined') return;
+    if (!observeInputFit._ro) {
+        observeInputFit._ro = new ResizeObserver(entries => {
+            for (const entry of entries) {
+                const el = entry.target;
+                const w = Math.round(entry.contentRect.width);
+                if (el._fitWidth === w) continue;
+                el._fitWidth = w;
+                adjustFontSize(el);
+            }
+        });
+    }
+    observeInputFit._ro.observe(input);
 }
 
 /**
