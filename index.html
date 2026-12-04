@@ -159,7 +159,7 @@
                 <div class="spinner" id="loader" aria-hidden="true"></div>
             </div>
             <div id="last-update"></div>
-            <div id="app-version" class="app-version">v1.25.2 (2026-12-05 00:48)</div>
+            <div id="app-version" class="app-version">v1.25.3 (2026-12-05 01:08)</div>
         </div>
 
         <div class="footer-links">
@@ -388,6 +388,7 @@
     <div class="keypad-header">
         <span class="keypad-title" id="keypad-active-code"></span>
         <div class="keypad-actions">
+            <button class="keypad-mode-btn" id="keypad-mode-btn" type="button" aria-pressed="false"><span id="keypad-mode-label">+−×÷</span></button>
             <button class="keypad-share-btn" id="keypad-share" title="Share Breakdown" aria-label="Share Breakdown">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -395,41 +396,62 @@
                     <line x1="12" y1="2" x2="12" y2="15"></line>
                 </svg>
             </button>
+            <button class="keypad-hide-btn" id="keypad-hide-btn" type="button" title="Hide Keypad" aria-label="Hide Keypad">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
         </div>
     </div>
-    <div class="keypad-grid">
-        <button class="key-btn key-action" data-key="C">C</button>
-        <button class="key-btn key-operator" data-key="(">(</button>
-        <button class="key-btn key-operator" data-key=")">)</button>
-        <button class="key-btn key-operator" data-key="/">÷</button>
-        
+    <div class="keypad-grid keypad-grid-simple" data-mode="simple">
         <button class="key-btn key-num" data-key="1">1</button>
         <button class="key-btn key-num" data-key="2">2</button>
         <button class="key-btn key-num" data-key="3">3</button>
-        <button class="key-btn key-operator" data-key="*">×</button>
-        
+        <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
+
         <button class="key-btn key-num" data-key="4">4</button>
         <button class="key-btn key-num" data-key="5">5</button>
         <button class="key-btn key-num" data-key="6">6</button>
-        <button class="key-btn key-operator" data-key="-">−</button>
-        
+        <button class="key-btn key-action" data-key="C">C</button>
+
         <button class="key-btn key-num" data-key="7">7</button>
         <button class="key-btn key-num" data-key="8">8</button>
         <button class="key-btn key-num" data-key="9">9</button>
+        <button class="key-btn key-num key-thousands" data-key="000">000</button>
+
+        <button class="key-btn key-num" data-key=".">.</button>
+        <button class="key-btn key-num key-wide" data-key="0">0</button>
+        <button class="key-btn key-equals key-done" data-key="DONE">✓</button>
+    </div>
+    <div class="keypad-grid keypad-grid-calc" data-mode="calc" hidden>
+        <button class="key-btn key-operator" data-key="(">(</button>
+        <button class="key-btn key-operator" data-key=")">)</button>
+        <button class="key-btn key-operator" data-key="^">xʸ</button>
+        <button class="key-btn key-operator" data-key="/">÷</button>
+
+        <button class="key-btn key-action" data-key="C">C</button>
+        <button class="key-btn key-operator" data-key="%">%</button>
+        <button class="key-btn key-num key-thousands" data-key="000">000</button>
+        <button class="key-btn key-operator" data-key="*">×</button>
+
+        <button class="key-btn key-num" data-key="1">1</button>
+        <button class="key-btn key-num" data-key="2">2</button>
+        <button class="key-btn key-num" data-key="3">3</button>
+        <button class="key-btn key-operator" data-key="-">−</button>
+
+        <button class="key-btn key-num" data-key="4">4</button>
+        <button class="key-btn key-num" data-key="5">5</button>
+        <button class="key-btn key-num" data-key="6">6</button>
         <button class="key-btn key-operator" data-key="+">+</button>
-        
+
+        <button class="key-btn key-num" data-key="7">7</button>
+        <button class="key-btn key-num" data-key="8">8</button>
+        <button class="key-btn key-num" data-key="9">9</button>
+        <button class="key-btn key-equals key-tall" data-key="=">=</button>
+
         <button class="key-btn key-num" data-key=".">.</button>
         <button class="key-btn key-num" data-key="0">0</button>
         <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
-        <button class="key-btn key-equals" data-key="=">=</button>
-    </div>
-    <div class="keypad-footer">
-        <button class="keypad-hide-btn" id="keypad-hide-btn" title="Hide Keypad">
-            <span id="ui-keypad-hide-label">Скрыть</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-        </button>
     </div>
 </div>
 

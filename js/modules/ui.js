@@ -32,8 +32,9 @@ function applyLocalization() {
     document.documentElement.lang = state.lang || 'en';
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
 
-    const decimalKey = document.querySelector('.key-btn[data-key="."]');
-    if (decimalKey && typeof getDecimalSeparator === 'function') decimalKey.textContent = getDecimalSeparator();
+    if (typeof getDecimalSeparator === 'function') {
+        document.querySelectorAll('.key-btn[data-key="."]').forEach(k => { k.textContent = getDecimalSeparator(); });
+    }
     const customRateVal = document.getElementById('custom-rate-val');
     if (customRateVal && typeof getDecimalSeparator === 'function') customRateVal.placeholder = `0${getDecimalSeparator()}00`;
 
@@ -207,10 +208,21 @@ function applyLocalization() {
     if (keypadClose) keypadClose.setAttribute('title', t.closeModal || 'Close Keypad');
 
     const keypadHideBtn = document.getElementById('keypad-hide-btn');
-    if (keypadHideBtn) keypadHideBtn.setAttribute('title', t.hideKeypadTitle || 'Hide keypad');
+    if (keypadHideBtn) {
+        keypadHideBtn.setAttribute('title', t.hideKeypadTitle || 'Hide keypad');
+        keypadHideBtn.setAttribute('aria-label', t.hideKeypadTitle || 'Hide keypad');
+    }
 
-    const backspaceKey = document.querySelector('.key-btn[data-key="BACKSPACE"]');
-    if (backspaceKey) backspaceKey.setAttribute('title', t.clear || 'Clear');
+    document.querySelectorAll('.key-btn[data-key="BACKSPACE"]').forEach(k => k.setAttribute('title', t.clear || 'Clear'));
+
+    [['%', t.percentKeyTitle], ['000', t.thousandsKeyTitle], ['^', t.powerKeyTitle], ['DONE', t.doneKeyTitle]].forEach(([k, label]) => {
+        document.querySelectorAll(`.key-btn[data-key="${k}"]`).forEach(keyBtn => {
+            if (!label) return;
+            keyBtn.setAttribute('title', label);
+            keyBtn.setAttribute('aria-label', label);
+        });
+    });
+    if (typeof applyKeypadMode === 'function') applyKeypadMode();
 
     // Smart paste banner
     const smartPasteHint = document.getElementById('smart-paste-hint');
@@ -375,7 +387,7 @@ function updateEmptyHint() {
  */
 function isFormulaValue(value) {
     const clean = String(value || '').replace(/\s/g, '');
-    return /[+*/()]/.test(clean) || /\d-/.test(clean);
+    return /[+*/()%^]/.test(clean) || /\d-/.test(clean);
 }
 
 function updateFormulaState(input) {
@@ -662,7 +674,7 @@ function renderMain() {
             const nonSpacesBefore = countNonSpaces(inputEl.value.slice(0, selStart));
 
             let raw = inputEl.value.replace(/,/g, '.').replace(/\s/g, '');
-            let cleanVal = raw.replace(/[^0-9.\+\-\*\/\(\)]/g, ''); 
+            let cleanVal = raw.replace(/[^0-9.\+\-\*\/\(\)%^]/g, ''); 
             
             let formatted = formatExpression(cleanVal);
             if (inputEl.value !== formatted) {

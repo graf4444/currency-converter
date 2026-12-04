@@ -715,6 +715,7 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
     padding: 0 4px;
 }
@@ -724,12 +725,21 @@ footer {
     font-weight: 600;
     color: var(--text-muted);
     letter-spacing: 0.5px;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.25;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
 }
 
 .keypad-actions {
     display: flex;
     gap: 8px;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .keypad-share-btn {
@@ -829,28 +839,61 @@ footer {
     opacity: 0.9;
 }
 
-.keypad-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
+.key-thousands { font-size: 1.15rem; }
+.keypad-grid[hidden] { display: none; }
+.key-wide { grid-column: span 2; }
+.key-tall { grid-row: span 2; }
+.key-done { font-size: 1.5rem; }
+
+.keypad-mode-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.15s ease, color 0.15s ease;
 }
+.keypad-mode-btn::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+}
+.keypad-mode-btn:active { transform: scale(0.94); }
 
 .keypad-hide-btn {
     appearance: none;
     -webkit-appearance: none;
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
     background: var(--bg);
     border: 1px solid var(--border);
     color: var(--text-muted);
-    border-radius: 10px;
-    padding: 8px 16px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    border-radius: 8px;
+    padding: 0;
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     touch-action: manipulation;
+}
+.keypad-hide-btn::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
 }
 
 .keypad-hide-btn:hover,

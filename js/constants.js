@@ -1,7 +1,7 @@
 // Application version & build configuration (can be edited manually or via build script)
 const APP_CONFIG = {
-    version: '1.25.2',
-    buildTime: '2026-12-05 00:48'
+    version: '1.25.3',
+    buildTime: '2026-12-05 01:08'
 };
 
 // UI localization constants grouped by semantic category for human readability & maintenance
@@ -26,6 +26,12 @@ const I18N_GROUPS = {
         "backToExit": {"ru":"Проведите назад ещё раз для выхода","en":"Press back again to exit","es":"Pulsa atrás otra vez para salir","fr":"Appuyez à nouveau pour quitter","de":"Zum Beenden noch einmal zurück","it":"Premi di nuovo indietro per uscire","pt":"Pressione voltar novamente para sair","tr":"Çıkmak için tekrar geri basın","zh":"再次返回以退出应用","ja":"もう一度戻るを押して終了","ko":"종료하려면 뒤로가기를 한 번 더 누르세요","hi":"बाहर निकलने के लिए फिर से वापस दबाएं","ar":"اضغط رجوع مرة أخرى للخروج"},
         "hideKeypad": {"ru":"Скрыть","en":"Hide","es":"Ocultar","fr":"Masquer","de":"Ausblenden","it":"Nascondi","pt":"Ocultar","tr":"Gizle","zh":"隐藏","ja":"非表示","ko":"숨기기","hi":"छिपाएं","ar":"إخفاء"},
         "hideKeypadTitle": {"ru":"Скрыть клавиатуру","en":"Hide keypad","es":"Ocultar teclado","fr":"Masquer le clavier","de":"Tastatur ausblenden","it":"Nascondi tastiera","pt":"Ocultar teclado","tr":"Klavyeyi gizle","zh":"隐藏键盘","ja":"キーパッドを非表示","ko":"키패드 숨기기","hi":"कीपैड छिपाएं","ar":"إخفاء لوحة المفاتيح"},
+        "percentKeyTitle": {"ru":"Процент: 1000 + 3% = 1030","en":"Percent: 1000 + 3% = 1030","es":"Porcentaje: 1000 + 3% = 1030","fr":"Pourcentage : 1000 + 3% = 1030","de":"Prozent: 1000 + 3% = 1030","it":"Percentuale: 1000 + 3% = 1030","pt":"Porcentagem: 1000 + 3% = 1030","tr":"Yüzde: 1000 + %3 = 1030","zh":"百分比：1000 + 3% = 1030","ja":"パーセント：1000 + 3% = 1030","ko":"퍼센트: 1000 + 3% = 1030","hi":"प्रतिशत: 1000 + 3% = 1030","ar":"نسبة مئوية: 1000 + 3% = 1030"},
+        "thousandsKeyTitle": {"ru":"Добавить три нуля","en":"Add three zeros","es":"Añadir tres ceros","fr":"Ajouter trois zéros","de":"Drei Nullen anhängen","it":"Aggiungi tre zeri","pt":"Adicionar três zeros","tr":"Üç sıfır ekle","zh":"添加三个零","ja":"ゼロを3つ追加","ko":"0 세 개 추가","hi":"तीन शून्य जोड़ें","ar":"إضافة ثلاثة أصفار"},
+        "powerKeyTitle": {"ru":"Степень: 1000*(1+12%)^3 — вклад через 3 года","en":"Power: 1000*(1+12%)^3 — savings after 3 years","es":"Potencia: 1000*(1+12%)^3 — ahorro tras 3 años","fr":"Puissance : 1000*(1+12%)^3 — épargne après 3 ans","de":"Potenz: 1000*(1+12%)^3 — Erspartes nach 3 Jahren","it":"Potenza: 1000*(1+12%)^3 — risparmi dopo 3 anni","pt":"Potência: 1000*(1+12%)^3 — poupança após 3 anos","tr":"Üs: 1000*(1+%12)^3 — 3 yıl sonra birikim","zh":"乘方：1000*(1+12%)^3 — 3 年后的存款","ja":"べき乗：1000*(1+12%)^3 — 3年後の預金","ko":"거듭제곱: 1000*(1+12%)^3 — 3년 후 예금","hi":"घात: 1000*(1+12%)^3 — 3 साल बाद बचत","ar":"أُس: 1000*(1+12%)^3 — المدخرات بعد 3 سنوات"},
+        "doneKeyTitle": {"ru":"Готово","en":"Done","es":"Listo","fr":"Terminé","de":"Fertig","it":"Fatto","pt":"Concluído","tr":"Tamam","zh":"完成","ja":"完了","ko":"완료","hi":"हो गया","ar":"تم"},
+        "keypadCalcMode": {"ru":"Калькулятор","en":"Calculator","es":"Calculadora","fr":"Calculatrice","de":"Rechner","it":"Calcolatrice","pt":"Calculadora","tr":"Hesap makinesi","zh":"计算器","ja":"電卓","ko":"계산기","hi":"कैलकुलेटर","ar":"الآلة الحاسبة"},
+        "keypadSimpleMode": {"ru":"Обычная клавиатура","en":"Number pad","es":"Teclado numérico","fr":"Pavé numérique","de":"Ziffernblock","it":"Tastierino numerico","pt":"Teclado numérico","tr":"Sayı tuş takımı","zh":"数字键盘","ja":"テンキー","ko":"숫자 키패드","hi":"नंबर पैड","ar":"لوحة الأرقام"},
         "calculatorKeypad": {"ru":"Калькулятор","en":"Calculator keypad","es":"Teclado calculadora","fr":"Calculatrice","de":"Rechner-Tastatur","it":"Tastierino calcolatrice","pt":"Teclado da calculadora","tr":"Hesap makinesi","zh":"计算器键盘","ja":"計算機キーパッド","ko":"계산기 키패드","hi":"कैलकुलेटर कीपैड","ar":"لوحة مفاتيح الآلة الحاسبة"}
     },
 
