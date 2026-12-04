@@ -18,11 +18,39 @@ function showToast(message) {
         document.body.appendChild(toast);
     }
     toast.textContent = message;
+    toast.classList.remove('has-action');
     toast.classList.add('show');
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
         toast.classList.remove('show');
     }, 2000);
+}
+
+/**
+ * Displays a toast with an action button (e.g. "Undo"). Stays visible longer
+ * so the user has time to react.
+ */
+function showActionToast(message, actionLabel, onAction, durationMs = 5000) {
+    showToast(message);
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = actionLabel;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearTimeout(toastTimeout);
+        toast.classList.remove('show');
+        onAction();
+    }, { once: true });
+    toast.appendChild(btn);
+    toast.classList.add('has-action');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.remove('has-action');
+    }, durationMs);
 }
 
 let lastBackPressTime = 0;

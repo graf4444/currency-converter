@@ -1,7 +1,7 @@
 // Application version & build configuration (can be edited manually or via build script)
 const APP_CONFIG = {
-    version: '1.25.0',
-    buildTime: '2026-11-12 19:25'
+    version: '1.25.1',
+    buildTime: '2026-12-05 00:26'
 };
 
 // UI localization constants grouped by semantic category for human readability & maintenance
@@ -147,6 +147,17 @@ const I18N_GROUPS = {
     // ============================================================
     // 8. ПАСХАЛКИ И СПЕЦЭФФЕКТЫ (EASTER EGGS & SPECIAL FX)
     // ============================================================
+    ux: {
+        "themeToLight": {"ru":"Включить светлую тему","en":"Switch to light theme","es":"Cambiar a tema claro","fr":"Passer au thème clair","de":"Zum hellen Design wechseln","it":"Passa al tema chiaro","pt":"Mudar para tema claro","tr":"Açık temaya geç","zh":"切换到浅色主题","ja":"ライトテーマに切り替え","ko":"라이트 테마로 전환","hi":"लाइट थीम पर जाएं","ar":"التبديل إلى المظهر الفاتح"},
+        "themeToDark": {"ru":"Включить тёмную тему","en":"Switch to dark theme","es":"Cambiar a tema oscuro","fr":"Passer au thème sombre","de":"Zum dunklen Design wechseln","it":"Passa al tema scuro","pt":"Mudar para tema escuro","tr":"Koyu temaya geç","zh":"切换到深色主题","ja":"ダークテーマに切り替え","ko":"다크 테마로 전환","hi":"डार्क थीम पर जाएं","ar":"التبديل إلى المظهر الداكن"},
+        "amountIn": {"ru":"Сумма в {code}","en":"Amount in {code}","es":"Importe en {code}","fr":"Montant en {code}","de":"Betrag in {code}","it":"Importo in {code}","pt":"Valor em {code}","tr":"{code} tutarı","zh":"{code} 金额","ja":"{code} の金額","ko":"{code} 금액","hi":"{code} में राशि","ar":"المبلغ بـ {code}"},
+        "clearAll": {"ru":"Очистить все суммы","en":"Clear all amounts","es":"Borrar todos los importes","fr":"Effacer tous les montants","de":"Alle Beträge löschen","it":"Cancella tutti gli importi","pt":"Limpar todos os valores","tr":"Tüm tutarları temizle","zh":"清除所有金额","ja":"すべての金額をクリア","ko":"모든 금액 지우기","hi":"सभी राशियां साफ़ करें","ar":"مسح كل المبالغ"},
+        "emptyHint": {"ru":"Нажмите на любую валюту и введите сумму","en":"Tap any currency and enter an amount","es":"Toca una divisa e introduce un importe","fr":"Touchez une devise et saisissez un montant","de":"Tippe auf eine Währung und gib einen Betrag ein","it":"Tocca una valuta e inserisci un importo","pt":"Toque em uma moeda e digite um valor","tr":"Bir para birimine dokunup tutar girin","zh":"点按任一货币并输入金额","ja":"通貨をタップして金額を入力","ko":"통화를 눌러 금액을 입력하세요","hi":"किसी मुद्रा पर टैप करें और राशि दर्ज करें","ar":"اضغط على أي عملة وأدخل مبلغًا"},
+        "currencyRemoved": {"ru":"{code} убрана из списка","en":"{code} removed from list","es":"{code} eliminada de la lista","fr":"{code} retirée de la liste","de":"{code} aus der Liste entfernt","it":"{code} rimossa dall’elenco","pt":"{code} removida da lista","tr":"{code} listeden kaldırıldı","zh":"已从列表移除 {code}","ja":"{code} をリストから削除しました","ko":"{code} 목록에서 제거됨","hi":"{code} सूची से हटाई गई","ar":"تمت إزالة {code} من القائمة"},
+        "undo": {"ru":"Вернуть","en":"Undo","es":"Deshacer","fr":"Annuler","de":"Rückgängig","it":"Annulla","pt":"Desfazer","tr":"Geri al","zh":"撤销","ja":"元に戻す","ko":"실행 취소","hi":"पूर्ववत करें","ar":"تراجع"},
+        "clearSearch": {"ru":"Очистить поиск","en":"Clear search","es":"Borrar búsqueda","fr":"Effacer la recherche","de":"Suche löschen","it":"Cancella ricerca","pt":"Limpar pesquisa","tr":"Aramayı temizle","zh":"清除搜索","ja":"検索をクリア","ko":"검색 지우기","hi":"खोज साफ़ करें","ar":"مسح البحث"},
+        "rateRequired": {"ru":"Введите курс больше 0","en":"Enter a rate greater than 0","es":"Introduce un tipo mayor que 0","fr":"Saisissez un taux supérieur à 0","de":"Gib einen Kurs größer als 0 ein","it":"Inserisci un tasso maggiore di 0","pt":"Digite uma taxa maior que 0","tr":"0’dan büyük bir kur girin","zh":"请输入大于 0 的汇率","ja":"0より大きいレートを入力してください","ko":"0보다 큰 환율을 입력하세요","hi":"0 से बड़ी दर दर्ज करें","ar":"أدخل سعرًا أكبر من 0"}
+    },
     easterEggs: {
         "economyDestroyed": {"ru":"Вы чуть не уничтожили мировую экономику!","en":"You almost destroyed the global economy!","es":"¡Casi destruyes la economía mundial!","fr":"Vous avez failli détruire l’économie mondiale !","de":"Du hättest fast die Weltwirtschaft zerstört!","it":"Hai quasi distrutto l’economia mondiale!","pt":"Você quase destruiu a economia mundial!","tr":"Dünya ekonomisini neredeyse yok ediyordunuz!","zh":"你差点摧毁了全球经济！","ja":"世界経済を崩壊させるところでした！","ko":"세계 경제를 무너뜨릴 뻔했습니다!","hi":"आपने लगभग वैश्विक अर्थव्यवस्था को नष्ट कर दिया!","ar":"لقد كدت أن تدمر الاقتصاد العالمي!"},
         "reassembleCards": {"ru":"✨ Собрать всё обратно","en":"✨ Put everything back","es":"✨ Recomponer todo","fr":"✨ Tout rassembler","de":"✨ Alles wieder zusammenfügen","it":"✨ Rimetti tutto a posto","pt":"✨ Recompor tudo","tr":"✨ Her şeyi geri topla","zh":"✨ 全部复原","ja":"✨ 元に戻す","ko":"✨ 다시 모으기","hi":"✨ सब कुछ वापस जोड़ें","ar":"✨ إعادة تجميع كل شيء"},

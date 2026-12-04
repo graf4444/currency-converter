@@ -1,5 +1,5 @@
 // Bump CACHE_NAME on every release that changes any file in ASSETS
-const CACHE_NAME = 'currency-converter-v110';
+const CACHE_NAME = 'currency-converter-v111';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const ASSETS = [
   './js/modules/chart.js',
   './js/modules/manage-list.js',
   './js/modules/ui.js',
+  './js/modules/privacy-i18n.js',
   './js/modules/navigation.js',
   './js/modules/install.js',
   './js/modules/share.js',

@@ -165,7 +165,7 @@ function applyMathResult(input) {
     if (!input) return;
     
     const code = input.dataset.code;
-    const rawValue = input.value.replace(/\s/g, '');
+    const rawValue = input.value.replace(/\s/g, '').replace(/,/g, '.');
     
     const calculated = evaluateMathExpression(rawValue);
     
@@ -173,6 +173,7 @@ function applyMathResult(input) {
         const cleanStr = formatMathResult(calculated, code);
         const formatted = formatExpression(cleanStr);
         input.value = formatted;
+        if (typeof updateFormulaState === 'function') updateFormulaState(input);
         
         currentInputCode = code;
         currentInputValue = cleanStr;
@@ -180,6 +181,7 @@ function applyMathResult(input) {
         
         adjustFontSize(input);
         recalculate(code, cleanStr);
+        if (typeof updateEmptyHint === 'function') updateEmptyHint();
     } else if (isDivideByZeroOccurred || /\/\s*0(?![.0-9])/.test(rawValue)) {
         if (typeof triggerDivideByZeroEasterEgg === 'function') {
             triggerDivideByZeroEasterEgg(input);

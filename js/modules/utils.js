@@ -7,11 +7,24 @@
  * Formats mathematical expression numbers with space thousand separators.
  * E.g., "1234567.89+5000" -> "1 234 567.89+5 000"
  */
+// Languages that write the decimal separator as a comma (12 345,67)
+const COMMA_DECIMAL_LANGS = ['ru', 'es', 'fr', 'de', 'it', 'pt', 'tr'];
+
+/**
+ * Returns the decimal separator for the current UI language.
+ * Thousands are always grouped with spaces, so ',' and '.' are never ambiguous.
+ */
+function getDecimalSeparator() {
+    const lang = (typeof state !== 'undefined' && state && state.lang) ? state.lang : 'en';
+    return COMMA_DECIMAL_LANGS.includes(lang) ? ',' : '.';
+}
+
 function formatExpression(str) {
     if (!str) return '';
-    return str.replace(/(\d+)(\.\d*)?/g, (match, intPart, decPart) => {
+    const sep = getDecimalSeparator();
+    return String(str).replace(/(\d+)([.,]\d*)?/g, (match, intPart, decPart) => {
         const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-        return formattedInt + (decPart !== undefined ? decPart : '');
+        return formattedInt + (decPart !== undefined ? sep + decPart.slice(1) : '');
     });
 }
 
@@ -62,12 +75,15 @@ function formatConvertedValue(result, code) {
 
     if (digits > 2) {
         formatted = formatted.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
+    } else {
+        // Whole amounts are shown without a ".00" tail (100 instead of 100.00)
+        formatted = formatted.replace(/\.00$/, '');
     }
     return formatNumberString(formatted);
 }
 
 function parseCleanNumber(str) {
-    return str.replace(/\s/g, '');
+    return String(str).replace(/\s/g, '').replace(/,/g, '.');
 }
 
 /**
@@ -79,6 +95,19 @@ function adjustFontSize(input) {
     const val = input.value || '';
     const len = val.length;
     const w = window.innerWidth;
+
+    // Formula mode: the input spans the full card width, so keep text readable
+    // and let the field scroll (caret is kept in view) instead of shrinking further.
+    const card = input.closest ? input.closest('.currency-card') : null;
+    if (card && card.classList.contains('has-formula')) {
+        // Pick the largest readable size that fits; past the smallest one the field scrolls
+        const sizes = ['1.1rem', '1rem', '0.92rem'];
+        for (const size of sizes) {
+            input.style.fontSize = size;
+            if (input.scrollWidth <= input.clientWidth + 1) break;
+        }
+        return;
+    }
 
     if (w <= 360) {
         if (len > 15) input.style.fontSize = '0.72rem';
@@ -158,11 +187,12 @@ function triggerHaptic(duration = 10) {
  * Checks whether current device has touch capabilities.
  */
 function isTouchDevice() {
-    return (
-        'ontouchstart' in window ||
-        (Boolean(navigator.maxTouchPoints) && navigator.maxTouchPoints > 0) ||
-        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
-    );
+    // Primary input is touch (phones/tablets). Touch-enabled laptops with a mouse/trackpad
+    // as the primary pointer use the physical keyboard instead of the virtual keypad.
+    if (window.matchMedia) {
+        return window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(hover: none)').matches;
+    }
+    return 'ontouchstart' in window;
 }
 
 /**

@@ -3974,3 +3974,165 @@ body.cards-physics-active .currency-card {
 
 
 
+
+/* ============================================================
+   UX AUDIT FIXES (contrast, touch targets, motion, RTL, feedback)
+   ============================================================ */
+
+/* Readable secondary text in light theme (WCAG AA ≥ 4.5:1 on white and --bg) */
+[data-theme="light"] { --text-muted: #6e6e73; }
+
+/* Long localized titles (e.g. "Währungsrechner") wrap instead of hiding under the controls */
+header { gap: 12px; }
+header h1, #ui-title { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+header .controls { flex-shrink: 0; }
+
+/* Visible keyboard focus for the language picker */
+.lang-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 44px touch targets for small header/footer/banner controls */
+.theme-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+@media (max-width: 440px), (max-width: 350px) {
+    .theme-toggle { min-width: 44px; width: 44px; height: 44px; }
+}
+.footer-install-btn,
+.footer-privacy-btn,
+.github-badge { min-height: 36px; position: relative; }
+.footer-install-btn::after,
+.footer-privacy-btn::after,
+.github-badge::after { content: ''; position: absolute; inset: -4px 0; }
+.smart-paste-btn.info,
+.smart-paste-btn.dismiss { min-width: 36px; min-height: 36px; }
+
+/* Card actions: clearly visible, and only on the card that holds the source amount
+   (or the card being edited) instead of two faint icons on every row */
+.share-btn,
+.clear-btn { opacity: 0.8; }
+.share-btn:hover,
+.clear-btn:hover { opacity: 1; }
+.currency-list:has(.active-input-card) .currency-card:not(.active-input-card) .card-action-btns,
+.currency-list:not(:has(.active-input-card)) .currency-card:not(.is-source) .card-action-btns { display: none; }
+
+/* Pending replace: the next typed digit starts a new amount */
+.currency-input.replace-pending { color: var(--accent); }
+
+/* First-use hint */
+.empty-hint {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+    margin: -6px 0 12px;
+}
+
+/* Toasts wrap long translations instead of overflowing the screen */
+.toast {
+    white-space: normal;
+    width: max-content;
+    max-width: min(92vw, 420px);
+    line-height: 1.35;
+}
+.toast.has-action {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: start;
+}
+.toast-action {
+    background: none;
+    border: none;
+    color: #64b5ff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 4px;
+    min-height: 32px;
+    flex-shrink: 0;
+}
+
+/* Inline validation in the custom rate dialog */
+.rate-equation-box.is-invalid { border-color: #ff453a !important; box-shadow: 0 0 0 1px #ff453a; }
+.field-error { color: #ff453a; font-size: 0.82rem; margin-top: 6px; }
+[data-theme="light"] .field-error { color: #d70015; }
+
+/* Search with a clear button */
+.search-input-wrap { position: relative; }
+.search-input-wrap .search-input { padding-inline-end: 44px; }
+.search-clear-btn {
+    position: absolute;
+    inset-inline-end: 4px;
+    top: 4px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.search-clear-btn:hover { color: var(--text); }
+.search-clear-btn[hidden],
+.section-title[hidden] { display: none; }
+
+/* Instant theme switch: no half-dark/half-light intermediate frame */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after { transition: none !important; }
+
+/* Right-to-left (Arabic) */
+[dir="rtl"] .currency-input { direction: ltr; text-align: left; }
+[dir="rtl"] .keypad-grid,
+[dir="rtl"] .rate-equation-box { direction: ltr; }
+[dir="rtl"] .c-code-row,
+[dir="rtl"] .code-name { text-align: right; }
+
+/* Respect the OS "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Formula mode: long expressions get the whole card width plus a live total */
+.currency-card.has-formula { flex-wrap: wrap; row-gap: 6px; }
+.currency-card.has-formula .right-block {
+    order: 2;
+    flex: 1 1 100%;
+    max-width: 100%;
+}
+.currency-card.has-formula .currency-input {
+    text-align: start;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] .currency-card.has-formula .currency-input { text-align: left; }
+.formula-result {
+    order: 3;
+    flex: 1 1 100%;
+    text-align: end;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+[dir="rtl"] .formula-result { direction: ltr; text-align: left; }
+.formula-result[hidden] { display: none; }
+/* Soft edge hint when a long formula is scrolled horizontally */
+.currency-card.has-formula .currency-input.is-scrolled-start {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px);
+    mask-image: linear-gradient(to right, transparent 0, #000 14px);
+}

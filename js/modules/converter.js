@@ -52,7 +52,7 @@ function recalculate(activeCode, rawValue) {
 
                 const result = valueInUSD * state.rates[code];
                 input.value = parsedVal === 0 ? '' : formatConvertedValue(result, code);
-                
+                if (typeof updateFormulaState === 'function') updateFormulaState(input);
                 adjustFontSize(input);
                 
                 if (clearBtn) {
@@ -67,6 +67,7 @@ function recalculate(activeCode, rawValue) {
             }
         }
     });
+    if (typeof updateEmptyHint === 'function') updateEmptyHint();
 }
 
 /**
@@ -86,8 +87,10 @@ function clearAllInputs(e) {
         if (input) {
             input.value = '';
             input.style.fontSize = '1.4rem';
+            if (typeof updateFormulaState === 'function') updateFormulaState(input);
         }
         if (clearBtn) clearBtn.classList.remove('visible');
         if (shareBtn) shareBtn.classList.remove('visible');
     });
+    if (typeof updateEmptyHint === 'function') updateEmptyHint();
 }

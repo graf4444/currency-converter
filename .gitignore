@@ -28,3 +28,6 @@ _agent/
 AGENTS.md
 GEMINI.md
 
+
+# Claude Code local settings
+.claude/

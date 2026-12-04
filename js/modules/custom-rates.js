@@ -724,6 +724,7 @@ function closeVariantSelectorModal() {
  * Opens Custom Rate Modal for creating or editing.
  */
 function openCustomRateModal({ baseCode, editId } = {}) {
+    if (typeof clearCustomRateError === "function") clearCustomRateError();
     if (typeof closeVirtualKeypad === 'function') closeVirtualKeypad();
 
     currentEditCustomId = editId || null;
@@ -765,7 +766,7 @@ function openCustomRateModal({ baseCode, editId } = {}) {
         if (rateInput) rateInput.value = item.rateValue || '';
         if (noteInput) noteInput.value = item.note || '';
     } else {
-        if (titleEl) titleEl.textContent = getCustomI18n('customRateTitle', state.lang === 'ru' ? 'Фиксация курса' : 'Lock Exchange Rate');
+        if (titleEl) titleEl.textContent = getCustomI18n('customRateCardTitle', state.lang === 'ru' ? 'Добавить свой курс' : 'Add custom rate');
         if (deleteBtn) deleteBtn.style.display = 'none';
         if (saveBtn) saveBtn.textContent = getCustomI18n('saveRate', state.lang === 'ru' ? 'Сохранить' : 'Save');
 
@@ -851,6 +852,44 @@ function closeCustomRateModal() {
 }
 
 /**
+ * Shows an inline validation error right under the rate equation (instead of a distant toast).
+ */
+function showCustomRateError(message) {
+    const rateInput = document.getElementById('custom-rate-val');
+    const box = rateInput ? rateInput.closest('.rate-equation-box') : null;
+    if (!box) {
+        triggerCustomToast(message);
+        return;
+    }
+    let errEl = document.getElementById('custom-rate-error');
+    if (!errEl) {
+        errEl = document.createElement('div');
+        errEl.id = 'custom-rate-error';
+        errEl.className = 'field-error';
+        errEl.setAttribute('role', 'alert');
+        box.insertAdjacentElement('afterend', errEl);
+        rateInput.addEventListener('input', clearCustomRateError);
+    }
+    errEl.textContent = message;
+    errEl.hidden = false;
+    box.classList.add('is-invalid');
+    rateInput.setAttribute('aria-invalid', 'true');
+    rateInput.setAttribute('aria-describedby', 'custom-rate-error');
+    if (typeof triggerHaptic === 'function') triggerHaptic(20);
+}
+
+function clearCustomRateError() {
+    const errEl = document.getElementById('custom-rate-error');
+    if (errEl) errEl.hidden = true;
+    const rateInput = document.getElementById('custom-rate-val');
+    if (rateInput) {
+        rateInput.removeAttribute('aria-invalid');
+        const box = rateInput.closest('.rate-equation-box');
+        if (box) box.classList.remove('is-invalid');
+    }
+}
+
+/**
  * Saves custom rate.
  */
 function saveCustomRate() {
@@ -867,10 +906,11 @@ function saveCustomRate() {
     const rateValue = parseFloat(cleanRateStr);
 
     if (isNaN(rateValue) || rateValue <= 0) {
-        triggerCustomToast(getCustomI18n('invalidRateToast', state.lang === 'ru' ? 'Введите курс больше 0' : 'Enter rate greater than 0'));
+        showCustomRateError(getCustomI18n('rateRequired', state.lang === 'ru' ? 'Введите курс больше 0' : 'Enter a rate greater than 0'));
         if (rateInput) rateInput.focus();
         return;
     }
+    clearCustomRateError();
 
     const baseVal = baseSelect ? baseSelect.value : 'USD';
     const rateCurrency = targetSelect ? targetSelect.value : 'RUB';
