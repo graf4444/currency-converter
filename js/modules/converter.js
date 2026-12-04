@@ -34,8 +34,6 @@ function recalculate(activeCode, rawValue) {
         return;
     }
     
-    const valueInUSD = parsedVal / state.rates[activeCode];
-
     state.favorites.forEach(code => {
         if (code !== activeCode) {
             const input = document.getElementById(`input-${code}`);
@@ -50,7 +48,7 @@ function recalculate(activeCode, rawValue) {
                     return;
                 }
 
-                const result = valueInUSD * state.rates[code];
+                const result = parsedVal * (getPairRate(activeCode, code) || 0);
                 input.value = parsedVal === 0 ? '' : formatConvertedValue(result, code);
                 if (typeof updateFormulaState === 'function') updateFormulaState(input);
 

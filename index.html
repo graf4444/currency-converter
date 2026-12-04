@@ -159,7 +159,7 @@
                 <div class="spinner" id="loader" aria-hidden="true"></div>
             </div>
             <div id="last-update"></div>
-            <div id="app-version" class="app-version">v1.25.3 (2026-12-05 01:08)</div>
+            <div id="app-version" class="app-version">v1.25.4 (2026-12-05 01:35)</div>
         </div>
 
         <div class="footer-links">
@@ -264,7 +264,10 @@
 
         <div class="custom-modal-scrollable">
             <div class="form-group">
-                <label class="form-label" id="ui-lbl-rate-calc">Ваш курс</label>
+                <div class="rate-label-row">
+                    <label class="form-label" id="ui-lbl-rate-calc">Ваш курс</label>
+                    <button type="button" class="btn-swap-direction" id="btn-swap-rate-direction" aria-pressed="false">⇄ <span id="ui-swap-rate-label">Наоборот</span></button>
+                </div>
                 <div class="rate-equation-box">
                     <span class="rate-eq-qty">1</span>
 

@@ -221,3 +221,26 @@ function recomputeCustomRates() {
         }
     });
 }
+
+/**
+ * Multiplier converting an amount of `fromCode` into `toCode`.
+ * A custom rate is a quote for one pair (e.g. exchange office USD↔RUB): it applies only
+ * between the custom currency and its quote currency; every other pair uses market rates.
+ * Returns null when a rate is missing.
+ */
+function getPairRate(fromCode, toCode) {
+    if (fromCode === toCode) return 1;
+    const customs = (state && state.customCurrencies) || {};
+    const effectiveRate = (code, other) => {
+        const custom = customs[code];
+        if (custom && custom.baseCode && state.rates[custom.baseCode]) {
+            const otherRoot = customs[other] ? (customs[other].baseCode || customs[other].code) : other;
+            if (otherRoot !== custom.rateCurrency) return state.rates[custom.baseCode];
+        }
+        return state.rates[code];
+    };
+    const fromRate = effectiveRate(fromCode, toCode);
+    const toRate = effectiveRate(toCode, fromCode);
+    if (!fromRate || !toRate) return null;
+    return toRate / fromRate;
+}

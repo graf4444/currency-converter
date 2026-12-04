@@ -1,7 +1,7 @@
 // Application version & build configuration (can be edited manually or via build script)
 const APP_CONFIG = {
-    version: '1.25.3',
-    buildTime: '2026-12-05 01:08'
+    version: '1.25.4',
+    buildTime: '2026-12-05 01:35'
 };
 
 // UI localization constants grouped by semantic category for human readability & maintenance
@@ -32,6 +32,9 @@ const I18N_GROUPS = {
         "doneKeyTitle": {"ru":"Готово","en":"Done","es":"Listo","fr":"Terminé","de":"Fertig","it":"Fatto","pt":"Concluído","tr":"Tamam","zh":"完成","ja":"完了","ko":"완료","hi":"हो गया","ar":"تم"},
         "keypadCalcMode": {"ru":"Калькулятор","en":"Calculator","es":"Calculadora","fr":"Calculatrice","de":"Rechner","it":"Calcolatrice","pt":"Calculadora","tr":"Hesap makinesi","zh":"计算器","ja":"電卓","ko":"계산기","hi":"कैलकुलेटर","ar":"الآلة الحاسبة"},
         "keypadSimpleMode": {"ru":"Обычная клавиатура","en":"Number pad","es":"Teclado numérico","fr":"Pavé numérique","de":"Ziffernblock","it":"Tastierino numerico","pt":"Teclado numérico","tr":"Sayı tuş takımı","zh":"数字键盘","ja":"テンキー","ko":"숫자 키패드","hi":"नंबर पैड","ar":"لوحة الأرقام"},
+        "swapRateDirection": {"ru":"Наоборот","en":"Reverse","es":"Invertir","fr":"Inverser","de":"Umkehren","it":"Inverti","pt":"Inverter","tr":"Ters çevir","zh":"反向","ja":"逆にする","ko":"반대로","hi":"उलटें","ar":"عكس"},
+        "swapRateDirectionTitle": {"ru":"Ввести курс в обратную сторону: 1 RUB = 144 UZS","en":"Enter the rate the other way round: 1 RUB = 144 UZS","es":"Introducir el tipo al revés: 1 RUB = 144 UZS","fr":"Saisir le taux dans l’autre sens : 1 RUB = 144 UZS","de":"Kurs umgekehrt eingeben: 1 RUB = 144 UZS","it":"Inserisci il tasso al contrario: 1 RUB = 144 UZS","pt":"Inserir a taxa ao contrário: 1 RUB = 144 UZS","tr":"Kuru ters yönde girin: 1 RUB = 144 UZS","zh":"反向输入汇率：1 RUB = 144 UZS","ja":"レートを逆向きに入力：1 RUB = 144 UZS","ko":"환율을 반대로 입력: 1 RUB = 144 UZS","hi":"दर उल्टी दिशा में दर्ज करें: 1 RUB = 144 UZS","ar":"أدخل السعر بالاتجاه المعاكس: 1 RUB = 144 UZS"},
+        "vsMarket": {"ru":"к рынку","en":"vs market","es":"vs. mercado","fr":"vs marché","de":"zum Markt","it":"vs mercato","pt":"vs mercado","tr":"piyasaya göre","zh":"相对市场","ja":"市場比","ko":"시장 대비","hi":"बाज़ार से","ar":"مقارنة بالسوق"},
         "calculatorKeypad": {"ru":"Калькулятор","en":"Calculator keypad","es":"Teclado calculadora","fr":"Calculatrice","de":"Rechner-Tastatur","it":"Tastierino calcolatrice","pt":"Teclado da calculadora","tr":"Hesap makinesi","zh":"计算器键盘","ja":"計算機キーパッド","ko":"계산기 키패드","hi":"कैलकुलेटर कीपैड","ar":"لوحة مفاتيح الآلة الحاسبة"}
     },
 

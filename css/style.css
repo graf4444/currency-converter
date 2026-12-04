@@ -76,6 +76,22 @@ h1 { font-size: 1.5rem; font-weight: 700; }
     max-width: 40%;
     user-select: none;
 }
+/* Rate pill ("1 $ = 90 ₽", "Market") sits on its own line under the code and needs a bit more room */
+.currency-card.has-rate-pill .currency-meta { max-width: 50%; }
+.currency-card.has-rate-pill .c-code-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    max-width: 100%;
+}
+.currency-card.has-rate-pill .custom-rate-pill { max-width: 100%; min-width: 0; }
+.currency-card.has-rate-pill .custom-rate-pill-val {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .flag {
     font-size: 1.55rem;
     width: 28px;
@@ -1737,6 +1753,18 @@ footer {
     color: var(--text-muted);
 }
 
+.custom-card-deviation {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.c-name > .custom-card-deviation:not([hidden]) ~ span::before,
+.c-name > .custom-card-note ~ span::before {
+    content: ' • ';
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 .custom-note-text {
     color: var(--text-muted);
     font-size: 0.8rem;
@@ -2218,6 +2246,38 @@ footer {
     box-sizing: border-box;
     width: 100%;
 }
+/* Reverse quote: 1 target = X base */
+.rate-equation-box.is-reverse #picker-target-container { order: 1; }
+.rate-equation-box.is-reverse .rate-eq-equals { order: 2; }
+.rate-equation-box.is-reverse .rate-eq-input-wrap { order: 3; }
+.rate-equation-box.is-reverse #picker-base-container { order: 4; }
+
+.rate-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.btn-swap-direction {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+.btn-swap-direction::after {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+}
+.btn-swap-direction[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
 
 .formula-picker-container {
     position: relative;
@@ -2381,6 +2441,14 @@ footer {
     padding: 4px 6px;
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;
+}
+
+/* Narrow phones: the code alone identifies the currency, so the amount field gets the room */
+@media (max-width: 360px) {
+    .rate-equation-box { padding: 6px; gap: 4px; }
+    .formula-picker-btn { padding: 5px 6px; gap: 2px; }
+    .formula-picker-btn .picker-flag { display: none; }
+    .rate-input { font-size: 1.1rem; padding: 4px 2px; }
 }
 
 .rate-input:focus {

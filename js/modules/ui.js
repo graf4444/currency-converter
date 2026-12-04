@@ -150,6 +150,11 @@ function applyLocalization() {
     const lblRate = document.getElementById('ui-lbl-rate-calc');
     if (lblRate) lblRate.textContent = t.exchangeRate || (state.lang === 'ru' ? 'Ваш курс' : 'Your Rate');
 
+    const swapRateLabel = document.getElementById('ui-swap-rate-label');
+    if (swapRateLabel) swapRateLabel.textContent = t.swapRateDirection || 'Reverse';
+    const swapRateBtn = document.getElementById('btn-swap-rate-direction');
+    if (swapRateBtn) swapRateBtn.setAttribute('title', t.swapRateDirectionTitle || 'Swap rate direction');
+
     const btnUseMarket = document.getElementById('btn-use-market-rate');
     if (btnUseMarket) btnUseMarket.textContent = t.useMarket || (state.lang === 'ru' ? 'Подставить' : 'Use Market');
 
@@ -344,14 +349,23 @@ function updateCardsInPlace() {
             const pillPrefix = customItem.rateDirection === 'reverse'
                 ? `1 ${targetSymbol} = `
                 : `1 ${baseSymbol} = `;
+            // On the card of this currency its own symbol is implied: "1 ₽ = 140" on the UZS card
             const pillVal = customItem.rateDirection === 'reverse'
-                ? `${formattedRate} ${baseSymbol}`
+                ? `${formattedRate}`
                 : `${formattedRate} ${targetSymbol}`;
 
             const prefixEl = pill.querySelector('.custom-rate-pill-prefix');
             const valEl = pill.querySelector('.custom-rate-pill-val');
             if (prefixEl && prefixEl.textContent !== pillPrefix) prefixEl.textContent = pillPrefix;
             if (valEl && valEl.textContent !== pillVal) valEl.textContent = pillVal;
+
+            const deviationEl = card.querySelector('.custom-card-deviation');
+            if (deviationEl && typeof getCustomRateDeviationText === 'function') {
+                const deviationText = getCustomRateDeviationText(customItem);
+                if (deviationEl.textContent !== deviationText) deviationEl.textContent = deviationText;
+                deviationEl.title = deviationText ? `${deviationText} ${t.vsMarket || 'vs market'}` : '';
+                deviationEl.hidden = !deviationText;
+            }
         }
     });
 
@@ -461,18 +475,19 @@ function renderMain() {
             const pillPrefix = customItem.rateDirection === 'reverse'
                 ? `1 ${targetSymbol} = `
                 : `1 ${baseSymbol} = `;
+            // On the card of this currency its own symbol is implied: "1 ₽ = 140" on the UZS card
             const pillVal = customItem.rateDirection === 'reverse'
-                ? `${formattedRate} ${baseSymbol}`
+                ? `${formattedRate}`
                 : `${formattedRate} ${targetSymbol}`;
-            const ratePillText = `${pillPrefix}${pillVal}`;
+            const ratePillText = customItem.rateDirection === 'reverse' ? `${pillPrefix}${pillVal} ${baseSymbol}` : `${pillPrefix}${pillVal}`;
 
             const pillTooltip = `${t.customTag || 'Custom'}: ${ratePillText} (${state.lang === 'ru' ? 'нажмите для выбора варианта или редактирования' : 'tap to select variant or edit'})`;
 
-            if (customItem.note) {
-                subtitleHTML = `<span class="c-name"><span class="custom-card-note">${escapeHTML(customItem.note)}</span><span class="custom-card-subname"> • ${escapeHTML(nameLocal)}</span></span>`;
-            } else {
-                subtitleHTML = `<span class="c-name">${escapeHTML(nameLocal)}</span>`;
-            }
+            const deviationText = typeof getCustomRateDeviationText === 'function' ? getCustomRateDeviationText(customItem) : '';
+            const deviationTitle = deviationText ? `${deviationText} ${t.vsMarket || 'vs market'}` : '';
+            const deviationHTML = `<span class="custom-card-deviation" title="${escapeHTML(deviationTitle)}"${deviationText ? '' : ' hidden'}>${escapeHTML(deviationText)}</span>`;
+            const noteHTML = customItem.note ? `<span class="custom-card-note">${escapeHTML(customItem.note)}</span>` : '';
+            subtitleHTML = `<span class="c-name">${deviationHTML}${noteHTML}<span class="custom-card-subname">${escapeHTML(nameLocal)}</span></span>`;
 
             customPillHTML = `
                 <button type="button" class="custom-rate-pill" data-variant-root="${rootCode}" data-edit-id="${code}" title="${escapeHTML(pillTooltip)}" aria-label="${escapeHTML(t.switchVariant || 'Switch rate variant')}">
@@ -499,8 +514,8 @@ function renderMain() {
         }
 
         const card = document.createElement('div');
-        card.className = 'currency-card';
-        
+        card.className = customPillHTML ? 'currency-card has-rate-pill' : 'currency-card';
+
         const hasRate = !!state.rates[code];
         const placeholderText = hasRate ? '0' : (t.noRate || (state.lang === 'ru' ? 'Нет курса' : 'No rate'));
 

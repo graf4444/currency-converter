@@ -169,10 +169,9 @@ function generateShareText(baseCode) {
 
     const baseRate = state.rates[code];
     if (baseRate && state.favorites) {
-        const valInUSD = val / baseRate;
         state.favorites.forEach(c => {
             if (c !== code && state.rates[c]) {
-                const result = valInUSD * state.rates[c];
+                const result = val * (getPairRate(code, c) || 0);
                 const formattedRes = formatConvertedValue(result, c);
                 const targetFlag = getCurrencyFlag(c);
                 const targetLabel = getCurrencyShareLabel(c);
