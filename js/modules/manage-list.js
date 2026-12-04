@@ -18,7 +18,7 @@ function openModal(e) {
 
     const modal = document.getElementById('search-modal');
     if (modal) {
-        modal.style.display = 'flex';
+        showModal(modal);
         modal.setAttribute('aria-hidden', 'false');
     }
     filterCurrencies(); 
@@ -27,7 +27,7 @@ function openModal(e) {
 function closeModal() { 
     const modal = document.getElementById('search-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
         const addBtn = document.getElementById('ui-add-btn');
         if (addBtn) addBtn.focus();

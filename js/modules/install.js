@@ -48,7 +48,7 @@ function openInstallModal() {
     if (!modal) return;
 
     renderInstallSteps();
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
 }
 
@@ -56,7 +56,7 @@ function closeInstallModal() {
     triggerHaptic(8);
     const modal = document.getElementById('install-modal');
     if (!modal) return;
-    modal.style.display = 'none';
+    hideModal(modal);
     modal.setAttribute('aria-hidden', 'true');
 }
 

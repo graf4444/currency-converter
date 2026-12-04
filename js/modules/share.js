@@ -218,9 +218,8 @@ async function shareBreakdown(baseCode, e) {
     const code = baseCode || currentInputCode || (state.favorites && state.favorites[0]) || 'USD';
     const shareText = generateShareText(code);
     const displayLabel = getCurrencyShareLabel(code);
-    const title = `${displayLabel} Exchange Breakdown`;
-
     const t = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : null;
+    const title = ((t && t.shareTitle) || '{label}: conversion breakdown').replace('{label}', displayLabel);
     const copiedMsg = (t && t.copiedToClipboard) 
         ? t.copiedToClipboard 
         : (state.lang === 'ru' ? 'Расчёт скопирован в буфер обмена' : 'Breakdown copied to clipboard');

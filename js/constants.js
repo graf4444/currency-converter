@@ -1,7 +1,7 @@
 // Application version & build configuration (can be edited manually or via build script)
 const APP_CONFIG = {
-    version: '1.25.4',
-    buildTime: '2026-12-05 01:35'
+    version: '1.25.5',
+    buildTime: '2026-12-05 01:43'
 };
 
 // UI localization constants grouped by semantic category for human readability & maintenance
@@ -79,7 +79,8 @@ const I18N_GROUPS = {
     share: {
         "shareBreakdown": {"ru":"Поделиться расчётом","en":"Share Breakdown","es":"Compartir desglose","fr":"Partager la conversion","de":"Berechnung teilen","it":"Condividi calcolo","pt":"Compartilhar cálculo","tr":"Hesaplamayı Paylaş","zh":"分享换算结果","ja":"計算結果を共有","ko":"환산 내역 공유","hi":"हिसाब साझा करें","ar":"مشاركة تفاصيل الصرف"},
         "rateOn": {"ru":"Курс на","en":"Rates as of","es":"Tipo de cambio a","fr":"Taux au","de":"Kurse vom","it":"Tassi al","pt":"Taxas de","tr":"Kur tarihi:","zh":"汇率日期","ja":"レート更新日","ko":"환율 기준","hi":"दर दिनांक","ar":"سعر الصرف بتاريخ"},
-        "copiedToClipboard": {"ru":"Расчёт скопирован в буфер обмена","en":"Breakdown copied to clipboard","es":"Cálculo copiado al portapapeles","fr":"Calcul copié dans le presse-papiers","de":"Berechnung in die Zwischenablage kopiert","it":"Calcolo copiato negli appunti","pt":"Cálculo copiado para a área de transferência","tr":"Hesaplama panoya kopyalandı","zh":"换算结果已复制到剪贴板","ja":"計算結果をクリップボードにコピーしました","ko":"계산 결과가 클립보드에 복사되었습니다","hi":"गणना क्लिपबोर्ड पर कॉपी की गई","ar":"تم نسخ الحساب إلى الحافظة"}
+        "copiedToClipboard": {"ru":"Расчёт скопирован в буфер обмена","en":"Breakdown copied to clipboard","es":"Cálculo copiado al portapapeles","fr":"Calcul copié dans le presse-papiers","de":"Berechnung in die Zwischenablage kopiert","it":"Calcolo copiato negli appunti","pt":"Cálculo copiado para a área de transferência","tr":"Hesaplama panoya kopyalandı","zh":"换算结果已复制到剪贴板","ja":"計算結果をクリップボードにコピーしました","ko":"계산 결과가 클립보드에 복사되었습니다","hi":"गणना क्लिपबोर्ड पर कॉपी की गई","ar":"تم نسخ الحساب إلى الحافظة"},
+        "shareTitle": {"ru":"{label}: расчёт по курсу","en":"{label}: conversion breakdown","es":"{label}: desglose de conversión","fr":"{label} : détail de la conversion","de":"{label}: Umrechnung","it":"{label}: dettaglio conversione","pt":"{label}: detalhe da conversão","tr":"{label}: dönüşüm dökümü","zh":"{label}：换算明细","ja":"{label}：換算の内訳","ko":"{label}: 환산 내역","hi":"{label}: रूपांतरण विवरण","ar":"{label}: تفاصيل التحويل"}
     },
 
     // ============================================================

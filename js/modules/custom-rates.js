@@ -738,7 +738,7 @@ function openVariantSelectorModal(rootCode) {
         };
     }
 
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
 }
 
@@ -792,7 +792,7 @@ function sanitizeCustomCurrencies() {
 function closeVariantSelectorModal() {
     const modal = document.getElementById('variant-selector-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
     }
 }
@@ -916,7 +916,7 @@ function openCustomRateModal({ baseCode, editId } = {}) {
     });
 
     if (modal) {
-        modal.style.display = 'flex';
+        showModal(modal);
         modal.setAttribute('aria-hidden', 'false');
     }
 
@@ -934,7 +934,7 @@ function openCustomRateModal({ baseCode, editId } = {}) {
 function closeCustomRateModal() {
     const modal = document.getElementById('custom-rate-modal');
     if (modal) {
-        modal.style.display = 'none';
+        hideModal(modal);
         modal.setAttribute('aria-hidden', 'true');
     }
     currentEditCustomId = null;

@@ -927,7 +927,7 @@ function openPrivacyModal() {
     if (!modal) return;
 
     renderPrivacyContent();
-    modal.style.display = 'flex';
+    showModal(modal);
     modal.setAttribute('aria-hidden', 'false');
 }
 
@@ -935,7 +935,7 @@ function closePrivacyModal() {
     triggerHaptic(8);
     const modal = document.getElementById('privacy-modal');
     if (!modal) return;
-    modal.style.display = 'none';
+    hideModal(modal);
     modal.setAttribute('aria-hidden', 'true');
 }
 

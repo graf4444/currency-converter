@@ -163,17 +163,10 @@ function formatMathResult(value, code) {
         ? getCurrencyDisplayDigits(value, code) 
         : 2;
 
-    // Round off IEEE-754 precision noise at 10 decimals
     const roundedClean = parseFloat(value.toFixed(10));
-    const roundedStr = roundedClean.toString();
-
-    const isCrypto = ['BTC', 'ETH', 'TON', 'SOL', 'USDT', 'DOGE', 'XRP', 'BNB'].includes(code);
-    const maxCleanDecimals = isCrypto ? Math.max(digits, 6) : Math.max(digits, 4);
-
-    const decPart = roundedStr.includes('.') ? roundedStr.split('.')[1] : '';
-
-    if (decPart.length <= maxCleanDecimals) {
-        return roundedStr;
+    const decPart = roundedClean.toString().split('.')[1] || '';
+    if (decPart.length <= digits) {
+        return roundedClean.toString();
     }
 
     let formatted = value.toFixed(digits);

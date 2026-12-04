@@ -82,6 +82,37 @@ function formatConvertedValue(result, code) {
     return formatNumberString(formatted);
 }
 
+/**
+ * Shows a modal overlay, cancelling a close animation that may still be running.
+ *
+ * @param {HTMLElement} modal
+ */
+function showModal(modal) {
+    if (!modal) return;
+    clearTimeout(modal._closeTimer);
+    modal.classList.remove('is-closing');
+    modal.style.display = 'flex';
+}
+
+/**
+ * Hides a modal overlay after its closing animation (instantly with reduced motion).
+ *
+ * @param {HTMLElement} modal
+ */
+function hideModal(modal) {
+    if (!modal || modal.style.display === 'none' || modal.classList.contains('is-closing')) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !modal.style.display) {
+        modal.style.display = 'none';
+        return;
+    }
+    modal.classList.add('is-closing');
+    modal._closeTimer = setTimeout(() => {
+        modal.classList.remove('is-closing');
+        modal.style.display = 'none';
+    }, 200);
+}
+
 function parseCleanNumber(str) {
     return String(str).replace(/\s/g, '').replace(/,/g, '.');
 }
