@@ -62,6 +62,7 @@ window.addEventListener('click', (e) => {
     if (e.target === document.getElementById('search-modal')) closeModal();
     if (e.target === document.getElementById('chart-modal')) closeChartModal();
     if (e.target === document.getElementById('install-modal')) closeInstallModal();
+    if (e.target === document.getElementById('share-app-modal')) closeShareAppModal();
     if (e.target === document.getElementById('privacy-modal') && typeof closePrivacyModal === 'function') closePrivacyModal();
     if (e.target === document.getElementById('custom-rate-modal') && typeof closeCustomRateModal === 'function') closeCustomRateModal();
 });
@@ -75,6 +76,8 @@ window.addEventListener('keydown', (e) => {
         if (chartModal && chartModal.style.display === 'flex') closeChartModal();
         const installModal = document.getElementById('install-modal');
         if (installModal && installModal.style.display === 'flex') closeInstallModal();
+        const shareAppModal = document.getElementById('share-app-modal');
+        if (shareAppModal && shareAppModal.style.display === 'flex') closeShareAppModal();
         const privacyModal = document.getElementById('privacy-modal');
         if (privacyModal && privacyModal.style.display === 'flex' && typeof closePrivacyModal === 'function') closePrivacyModal();
         const customModal = document.getElementById('custom-rate-modal');

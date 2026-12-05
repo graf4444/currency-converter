@@ -261,9 +261,132 @@ async function shareBreakdown(baseCode, e) {
 }
 
 /**
- * Attaches share button listener in the virtual keypad header.
+ * App link tagged with a `ref` source (qr / share / copy) — GoatCounter records it as the referrer.
+ *
+ * @param {string} ref - Traffic source tag
+ * @returns {string}
+ */
+function getAppRefUrl(ref) {
+    return `${getAppShareUrl()}?ref=${encodeURIComponent(ref)}`;
+}
+
+function openShareAppModal(e) {
+    if (e) e.preventDefault();
+    triggerHaptic(10);
+    const modal = document.getElementById('share-app-modal');
+    if (!modal) return;
+
+    const urlText = document.getElementById('share-url-text');
+    if (urlText) urlText.textContent = getAppShareUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+    const qrBox = document.getElementById('share-qr-img');
+    const qrUrl = getAppRefUrl('qr');
+    if (qrBox && qrBox.dataset.url !== qrUrl) {
+        try {
+            qrBox.innerHTML = generateQrSvg(qrUrl);
+            qrBox.dataset.url = qrUrl;
+        } catch (err) {
+            console.error('QR generation failed', err);
+        }
+    }
+
+    showModal(modal);
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeShareAppModal() {
+    triggerHaptic(8);
+    const modal = document.getElementById('share-app-modal');
+    if (!modal) return;
+    hideModal(modal);
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+async function copyAppLink() {
+    triggerHaptic(15);
+    const t = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : {};
+    await copyTextWithToast(getAppRefUrl('copy'), t.appLinkCopied || 'App link copied');
+}
+
+async function copyTextWithToast(text, toastMsg) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+        }
+        showToast(toastMsg);
+    } catch (clipErr) {
+        console.error('Failed to copy to clipboard', clipErr);
+    }
+}
+
+/**
+ * Opens the native share sheet with a short app pitch and the tagged link;
+ * without one, copies the same text + link so it can be pasted into a message.
+ */
+async function shareAppNative() {
+    triggerHaptic(15);
+    const t = (typeof i18n !== 'undefined' && i18n[state.lang]) ? i18n[state.lang] : {};
+    const title = t.title || 'Currency Converter';
+    const text = [
+        `💱 ${title} — ${t.shareAppText || 'fast and works offline'}`,
+        t.shareAppFeatures || '✓ All world currencies and crypto\n✓ Your exchange office rate\n✓ Built-in calculator, no ads'
+    ].join('\n');
+    const url = getAppRefUrl('share');
+    if (navigator.share) {
+        try {
+            await navigator.share({ title, text, url });
+            return;
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+        }
+    }
+    await copyTextWithToast(`${text}\n\n${url}`, t.shareTextCopied || 'Text copied — paste it into a message');
+}
+
+/**
+ * Removes the `ref` tag from the address bar once analytics has read it
+ * (async scripts run before window `load`).
+ */
+function stripRefParam() {
+    const strip = () => setTimeout(() => {
+        try {
+            const url = new URL(window.location.href);
+            if (!url.searchParams.has('ref')) return;
+            url.searchParams.delete('ref');
+            window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        } catch (_) {}
+    }, 0);
+    if (document.readyState === 'complete') strip();
+    else window.addEventListener('load', strip, { once: true });
+}
+
+/**
+ * Attaches share button listeners (keypad header, footer app share modal).
  */
 function setupShareEvents() {
+    stripRefParam();
+
+    const footerShareBtn = document.getElementById('ui-footer-share-btn');
+    if (footerShareBtn) footerShareBtn.addEventListener('click', openShareAppModal);
+
+    const closeBtn = document.getElementById('ui-share-app-close-btn');
+    if (closeBtn) closeBtn.addEventListener('click', closeShareAppModal);
+
+    const copyBtn = document.getElementById('ui-share-copy-btn');
+    if (copyBtn) copyBtn.addEventListener('click', copyAppLink);
+
+    const actionBtn = document.getElementById('ui-share-app-action-btn');
+    if (actionBtn) actionBtn.addEventListener('click', shareAppNative);
+
     const keypadShareBtn = document.getElementById('keypad-share');
     if (keypadShareBtn) {
         keypadShareBtn.addEventListener('click', (e) => {
