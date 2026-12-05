@@ -99,6 +99,19 @@ function applyLocalization() {
         footerInstallTxt.textContent = t.installApp || 'Install App';
     }
 
+    const footerShareTxt = document.getElementById('ui-footer-share-text');
+    if (footerShareTxt) footerShareTxt.textContent = t.shareApp || 'Share';
+    const shareAppTexts = {
+        'ui-share-app-title': t.shareAppTitle || 'Share App',
+        'ui-share-app-desc': t.shareAppDesc || 'Point your phone camera at the QR code',
+        'ui-share-copy-text': t.copyLink || 'Copy',
+        'ui-share-app-action-btn': t.shareApp || 'Share'
+    };
+    Object.keys(shareAppTexts).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = shareAppTexts[id];
+    });
+
     const modalInstallTitle = document.getElementById('ui-install-modal-title');
     if (modalInstallTitle) {
         modalInstallTitle.textContent = t.installTitle || 'Install Application';

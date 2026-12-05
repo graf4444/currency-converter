@@ -9,6 +9,7 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 
 ## 📑 Table of Contents
 
+- [v1.27.0 (2026-12-05) — Share the App: QR Code, Rich Share Text & Referral Tracking](#v1270-2026-12-05)
 - [v1.26.0 (2026-12-05) — Calculator Keypad, Correct Custom Rates & Mobile UX Polish](#v1260-2026-12-05)
 - [v1.25.0 (2026-11-12) — Keypad Tap-Through Fix, Instant Deletions & Mobile Layout Polish](#v1250-2026-11-12)
 - [v1.24.0 (2026-11-10) — Touch Responsiveness, Zero-Delay Startup & In-Place DOM Sync](#v1240-2026-11-10)
@@ -22,6 +23,27 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 - [v1.13.0 – v1.9.0 — Custom Keypad, Splash Screen & Themes](#v1130--v190)
 - [v1.6.0 (2026-10-25) — PWA Installation Modal & Private Analytics](#v160-2026-10-25)
 - [v1.0.0 (2026-10-21) — Initial Stable Release](#v100-2026-10-21)
+
+---
+
+## [v1.27.0] — 2026-12-05
+
+This release adds a way to share the app itself: a QR code generated on the device, a copyable link and a native share sheet with a short app description, plus privacy-friendly tracking of which sharing channel brings new users.
+
+### 📲 1. Share the App Modal
+- **Footer Share Button:** A new **Share** button next to **Install App** opens a modal with a QR code, the site address with a **Copy** button and a **Share** button.
+- **On-Device QR Code:** The QR code is built in the browser from the current address by a new dependency-free encoder (`js/modules/qr.js`, byte mode, ECC level M), so it follows any domain or staging deployment and works offline. It is generated once per session and kept in memory.
+- **Scannable in Every Theme:** The QR code always sits on a white card in the dark, light and gold themes; the modal supports RTL and closes on backdrop tap, `Escape` and the system back gesture.
+
+### 💬 2. Rich Share Text
+- **App Pitch:** **Share** sends a short localized description (title, tagline and three key features) together with the link via the native share sheet.
+- **Clipboard Fallback:** Where the share sheet is unavailable (e.g. desktop browsers), the same text with the link is copied to the clipboard with a "paste it into a message" toast.
+- **Link Previews:** Added `og:url` and `og:site_name` and a more descriptive `og:description` / `twitter:description` for richer previews in messengers.
+
+### 📊 3. Referral Tracking Without a Backend
+- **Source Tags:** Links carry `?ref=qr`, `?ref=copy` or `?ref=share`; GoatCounter records the tag as the referrer, so each channel can be compared without any new endpoint or third-party host.
+- **Clean Address Bar:** The `ref` tag is removed from the URL after the page loads, so it doesn't stick to bookmarks or re-shared links.
+- **Localization:** All new strings are available in all 13 languages.
 
 ---
 

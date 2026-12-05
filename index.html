@@ -25,12 +25,14 @@
 
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:title" content="Currency Converter">
-    <meta property="og:description" content="Fast, lightweight multi-currency and cryptocurrency converter PWA with offline support.">
+    <meta property="og:description" content="Fast, ad-free currency and crypto converter. Works offline, supports your own exchange office rates and has a built-in calculator.">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://graf4444.github.io/currency-converter/">
+    <meta property="og:site_name" content="Currency Converter">
     <meta property="og:image" content="https://graf4444.github.io/currency-converter/icons/android-chrome-512x512.png">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Currency Converter">
-    <meta name="twitter:description" content="Fast, lightweight multi-currency and cryptocurrency converter PWA with offline support.">
+    <meta name="twitter:description" content="Fast, ad-free currency and crypto converter. Works offline, supports your own exchange office rates and has a built-in calculator.">
     <meta name="twitter:image" content="https://graf4444.github.io/currency-converter/icons/android-chrome-512x512.png">
 
     <!-- Web App Manifest (static file for native Android WebAPK & desktop installability) -->
@@ -159,7 +161,7 @@
                 <div class="spinner" id="loader" aria-hidden="true"></div>
             </div>
             <div id="last-update"></div>
-            <div id="app-version" class="app-version">v1.26.0 (2026-12-05 01:49)</div>
+            <div id="app-version" class="app-version">v1.27.0 (2026-12-05 11:56)</div>
         </div>
 
         <div class="footer-links">
@@ -170,6 +172,16 @@
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
                 <span id="ui-footer-install-text">Install App</span>
+            </button>
+            <button class="footer-install-btn" id="ui-footer-share-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span id="ui-footer-share-text">Share</span>
             </button>
             <a href="https://github.com/graf4444/currency-converter" target="_blank" class="github-badge">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
@@ -234,7 +246,39 @@
     </div>
 </div>
 
-<div class="modal" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="ui-privacy-modal-title" aria-hidden="true">
+<div class="modal" id="share-app-modal" role="dialog" aria-modal="true" aria-labelledby="ui-share-app-title" aria-hidden="true">
+    <div class="modal-content install-modal-content">
+        <div class="modal-header">
+            <div class="install-modal-header-info">
+                <img src="./icons/android-chrome-192x192.png" alt="" class="install-modal-app-icon" width="44" height="44">
+                <div>
+                    <h3 id="ui-share-app-title">Share App</h3>
+                    <div class="install-modal-desc" id="ui-share-app-desc">Point your phone camera at the QR code</div>
+                </div>
+            </div>
+            <button class="close-modal" id="ui-share-app-close-btn" aria-label="Close modal">✕</button>
+        </div>
+
+        <div class="share-qr-box">
+            <div class="share-qr-img" id="share-qr-img" role="img" aria-label="QR code"></div>
+        </div>
+
+        <div class="share-url-row">
+            <span class="share-url-text" id="share-url-text">graf4444.github.io/currency-converter</span>
+            <button type="button" class="share-url-copy-btn" id="ui-share-copy-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="ui-share-copy-text">Copy</span>
+            </button>
+        </div>
+
+        <button class="install-confirm-btn" id="ui-share-app-action-btn">Share</button>
+    </div>
+</div>
+
+<div class="modal" id="privacy-modal"role="dialog" aria-modal="true" aria-labelledby="ui-privacy-modal-title" aria-hidden="true">
     <div class="modal-content install-modal-content">
         <div class="modal-header">
             <div class="install-modal-header-info">
@@ -502,6 +546,7 @@
 <script src="js/modules/privacy-i18n.js" defer></script>
 <script src="js/modules/navigation.js" defer></script>
 <script src="js/modules/install.js" defer></script>
+<script src="js/modules/qr.js" defer></script>
 <script src="js/modules/share.js" defer></script>
 <script src="js/modules/shortcuts.js" defer></script>
 <script src="js/modules/clipboard.js" defer></script>

@@ -97,6 +97,13 @@ function setupNavigationHistory() {
             return;
         }
 
+        const shareAppModal = document.getElementById('share-app-modal');
+        if (shareAppModal && (shareAppModal.style.display === 'flex' || shareAppModal.getAttribute('aria-hidden') === 'false')) {
+            if (typeof closeShareAppModal === 'function') closeShareAppModal();
+            try { window.history.pushState({ page: 'app' }, ''); } catch (_) {}
+            return;
+        }
+
         // Priority 2.5: If privacy modal is open, close it
         if (isPrivacyModalOpen) {
             if (typeof closePrivacyModal === 'function') closePrivacyModal();
