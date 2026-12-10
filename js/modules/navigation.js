@@ -83,6 +83,12 @@ function setupNavigationHistory() {
         const privacyModal = document.getElementById('privacy-modal');
         const isPrivacyModalOpen = privacyModal && (privacyModal.style.display === 'flex' || privacyModal.getAttribute('aria-hidden') === 'false');
 
+        if (typeof isAppMenuOpen === 'function' && isAppMenuOpen()) {
+            closeAppMenu();
+            try { window.history.pushState({ page: 'app' }, ''); } catch (_) {}
+            return;
+        }
+
         // Priority 1: If search modal is open, close it
         if (isSearchModalOpen) {
             closeModal();

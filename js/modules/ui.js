@@ -101,6 +101,7 @@ function applyLocalization() {
 
     const footerShareTxt = document.getElementById('ui-footer-share-text');
     if (footerShareTxt) footerShareTxt.textContent = t.shareApp || 'Share';
+    if (typeof localizeAppMenu === 'function') localizeAppMenu();
     const shareAppTexts = {
         'ui-share-app-title': t.shareAppTitle || 'Share App',
         'ui-share-app-desc': t.shareAppDesc || 'Point your phone camera at the QR code',

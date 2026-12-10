@@ -1,8 +1,8 @@
 :root, [data-theme="light"] {
-    --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --text-muted: #86868b; --accent: #0071e3; --border: #d2d2d7;
+    --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --text-muted: #86868b; --accent: #0071e3; --border: #d2d2d7; --key-clear: #d70015;
 }
 [data-theme="dark"] {
-    --bg: #000000; --card: #1c1c1e; --text: #f5f5f7; --text-muted: #86868b; --accent: #2997ff; --border: #333336;
+    --bg: #000000; --card: #1c1c1e; --text: #f5f5f7; --text-muted: #86868b; --accent: #2997ff; --border: #333336; --key-clear: #ff6961;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
@@ -939,7 +939,15 @@ footer {
 .keypad-grid[hidden] { display: none; }
 .key-wide { grid-column: span 2; }
 .key-tall { grid-row: span 2; }
-.key-done { font-size: 1.5rem; }
+.key-btn.key-clear { color: var(--key-clear); }
+.key-ops {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    place-content: center;
+    gap: 2px 12px;
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
 
 .keypad-mode-btn {
     appearance: none;
@@ -3861,6 +3869,7 @@ body.easter-egg-matrix .key-btn:active {
     --text-muted: #c9ab6b;
     --accent: #ffd700;
     --border: rgba(255, 215, 0, 0.35);
+    --key-clear: #ff8a65;
 }
 
 body[data-theme="gold"] {
@@ -3910,6 +3919,7 @@ body[data-theme="gold"] {
     border: 1px solid rgba(255, 215, 0, 0.3) !important;
     color: #f5e8c7 !important;
 }
+[data-theme="gold"] .key-btn.key-clear { color: var(--key-clear) !important; }
 
 [data-theme="gold"] .key-btn.key-equals {
     background: linear-gradient(135deg, #ffd700 0%, #e5aa38 100%) !important;
@@ -4202,14 +4212,12 @@ header .controls { flex-shrink: 0; }
 .smart-paste-btn.info,
 .smart-paste-btn.dismiss { min-width: 36px; min-height: 36px; }
 
-/* Card actions: clearly visible, and only on the card that holds the source amount
-   (or the card being edited) instead of two faint icons on every row */
+/* Card actions: clearly visible, and only on the card being edited */
 .share-btn,
 .clear-btn { opacity: 0.8; }
 .share-btn:hover,
 .clear-btn:hover { opacity: 1; }
-.currency-list:has(.active-input-card) .currency-card:not(.active-input-card) .card-action-btns,
-.currency-list:not(:has(.active-input-card)) .currency-card:not(.is-source) .card-action-btns { display: none; }
+.currency-card:not(.active-input-card) .card-action-btns { display: none; }
 
 /* Pending replace: the next typed digit starts a new amount */
 .currency-input.replace-pending { color: var(--accent); }
@@ -4327,4 +4335,229 @@ header .controls { flex-shrink: 0; }
 .currency-card.has-formula .currency-input.is-scrolled-start {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px);
     mask-image: linear-gradient(to right, transparent 0, #000 14px);
+}
+
+/* ============================================================
+   APP MENU — tri-fold brochure: the converter page swings aside
+   and the menu flap unfolds from behind it
+   ============================================================ */
+:root { --brochure-shift: 0px; --brochure-flap: 300px; --brochure-tilt: 12deg; }
+[dir="rtl"] { --brochure-tilt: -12deg; }
+
+.menu-fab {
+    position: fixed;
+    inset-inline-start: calc(16px + env(safe-area-inset-left));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 90;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+.menu-fab:active { transform: scale(0.92); }
+.menu-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.menu-fab-bar {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+}
+.menu-fab-bar:nth-child(2) { width: 14px; margin-inline-end: 6px; }
+.has-app-menu-open .menu-fab,
+.has-keypad-open .menu-fab { opacity: 0; pointer-events: none; transform: scale(0.8); }
+footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+/* The converter page */
+html:has(> body.brochure-active),
+body.brochure-active { overflow: hidden; }
+.brochure-active .container {
+    position: relative;
+    z-index: 96;
+    background: var(--bg);
+    transform-origin: left center;
+    will-change: transform;
+    transition: transform 0.52s cubic-bezier(0.22, 0.9, 0.25, 1), border-radius 0.52s ease, box-shadow 0.52s ease;
+}
+[dir="rtl"] .brochure-active .container { transform-origin: right center; }
+.brochure-open .container {
+    transform: perspective(1400px) translateX(var(--brochure-shift)) rotateY(var(--brochure-tilt));
+    border-radius: 22px;
+    box-shadow: -14px 0 36px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+}
+[dir="rtl"] .brochure-open .container { box-shadow: 14px 0 36px rgba(0, 0, 0, 0.4); }
+/* Crease shading on the page edge next to the hinge */
+.brochure-active .container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 35%);
+    opacity: 0;
+    transition: opacity 0.52s ease;
+}
+[dir="rtl"] .brochure-active .container::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 35%); }
+.brochure-open .container::after { opacity: 1; }
+
+/* The menu flap, hinged to the page */
+.app-menu {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: var(--brochure-flap);
+    z-index: 95;
+    perspective: 1100px;
+}
+.app-menu-book {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding:
+        calc(12px + env(safe-area-inset-top))
+        12px
+        calc(16px + env(safe-area-inset-bottom))
+        calc(12px + env(safe-area-inset-left));
+    background: var(--card);
+    color: var(--text);
+    border-inline-end: 1px solid var(--border);
+    transform-origin: right center;
+    transform: rotateY(-75deg);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 1, 1), opacity 0.3s ease 0.1s;
+}
+[dir="rtl"] .app-menu-book {
+    transform-origin: left center;
+    transform: rotateY(75deg);
+    padding-inline: calc(12px + env(safe-area-inset-right)) 12px;
+}
+.brochure-open .app-menu-book {
+    transform: rotateY(0deg);
+    opacity: 1;
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.08) 0.06s, opacity 0.2s ease 0.06s;
+}
+/* Fold shading that fades out as the flap flattens */
+.app-menu-book::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1));
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+[dir="rtl"] .app-menu-book::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1)); }
+.brochure-open .app-menu-book::after { opacity: 0; transition: opacity 0.6s ease 0.1s; }
+
+.app-menu-leaf {
+    padding: 4px 0;
+    opacity: 0;
+    transform: translateX(-14px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+[dir="rtl"] .app-menu-leaf { transform: translateX(14px); }
+.app-menu-leaf + .app-menu-leaf { border-top: 1px solid var(--border); }
+.app-menu-head + .app-menu-leaf { margin-top: auto; border-top: none; }
+.brochure-open .app-menu-leaf {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+/* Sections settle from the bottom (thumb side) up */
+.brochure-open .app-menu-leaf:nth-child(4) { transition-delay: 0.22s; }
+.brochure-open .app-menu-leaf:nth-child(3) { transition-delay: 0.28s; }
+.brochure-open .app-menu-leaf:nth-child(2) { transition-delay: 0.34s; }
+.brochure-open .app-menu-leaf:nth-child(1) { transition-delay: 0.4s; }
+
+.app-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-start: 12px;
+}
+.app-menu-head h3 { font-size: 1.25rem; font-weight: 700; }
+.app-menu-close {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.app-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.98rem;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.app-menu-item[hidden] { display: none; }
+.app-menu-item:active,
+.app-menu-close:active { background: rgba(127, 127, 127, 0.15); }
+.app-menu-item:focus-visible,
+.app-menu-close:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app-menu-icon { width: 24px; text-align: center; font-size: 1.1rem; flex-shrink: 0; }
+.app-menu-lang > span:nth-child(2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.app-menu-select {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    padding: 0 8px;
+}
+.app-menu-version {
+    padding-block: 2px 8px;
+    padding-inline: 48px 12px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brochure-active .container,
+    .app-menu-book,
+    .brochure-open .app-menu-book,
+    .app-menu-leaf,
+    .brochure-open .app-menu-leaf { transition: none !important; }
+    .brochure-open .container { transform: translateX(var(--brochure-shift)); }
+    .app-menu-book,
+    [dir="rtl"] .app-menu-book { transform: none; }
 }
