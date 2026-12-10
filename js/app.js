@@ -149,6 +149,7 @@ setupManageListEvents();
 if (typeof setupCustomRateEvents === 'function') setupCustomRateEvents();
 setupDragAndDropHandlers();
 setupNavigationHistory();
+setupAppMenuEvents();
 setupPWAInstall();
 if (typeof initClipboardModule === 'function') initClipboardModule();
 

@@ -9,6 +9,7 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 
 ## 📑 Table of Contents
 
+- [v1.28.0 (2026-12-10) — App Menu, Calculator-Style Keypad & Cleaner Cards](#v1280-2026-12-10)
 - [v1.27.0 (2026-12-05) — Share the App: QR Code, Rich Share Text & Referral Tracking](#v1270-2026-12-05)
 - [v1.26.0 (2026-12-05) — Calculator Keypad, Correct Custom Rates & Mobile UX Polish](#v1260-2026-12-05)
 - [v1.25.0 (2026-11-12) — Keypad Tap-Through Fix, Instant Deletions & Mobile Layout Polish](#v1250-2026-11-12)
@@ -23,6 +24,26 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 - [v1.13.0 – v1.9.0 — Custom Keypad, Splash Screen & Themes](#v1130--v190)
 - [v1.6.0 (2026-10-25) — PWA Installation Modal & Private Analytics](#v160-2026-10-25)
 - [v1.0.0 (2026-10-21) — Initial Stable Release](#v100-2026-10-21)
+
+---
+
+## [v1.28.0] — 2026-12-10
+
+This release adds an app menu, rebuilds the keypad after a classic calculator and keeps the share and clear icons only on the card being edited.
+
+### ☰ 1. App Menu
+- **Menu Button:** A floating button opens a menu where the converter page folds aside like a brochure; it holds language, theme, the currency list, app install, sharing and GitHub.
+- **Natural Closing:** The menu closes with the close button, a tap or drag on the visible strip of the page, `Escape` and the system back gesture.
+
+### 🧮 2. Calculator-Style Keypad
+- **Number Pad:** `7 8 9 C` / `4 5 6` / `1 2 3` / `0 , ⌫ =`, with a tall **+ − × ÷** key that switches to the calculator.
+- **Calculator:** `C % ± ÷` / `7 8 9 ×` / `4 5 6 −` / `1 2 3 +` / `0 , ⌫ =`; **=** shows the result and a second tap finishes editing.
+- **Stable Layout:** Digits, `0 , ⌫` and **=** stay in exactly the same place in both modes, so nothing jumps when switching.
+- **± Key:** Flips the sign of the last number in an expression (`6×6` → `6×−6`, `10−6` → `10+6`).
+- **Clear Key:** **C** is highlighted in red in the dark, light and gold themes.
+
+### ✨ 3. Cleaner Currency Cards
+- **Contextual Actions:** The share and clear icons appear only on the card being edited and hide together with the keypad.
 
 ---
 

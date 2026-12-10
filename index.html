@@ -161,7 +161,7 @@
                 <div class="spinner" id="loader" aria-hidden="true"></div>
             </div>
             <div id="last-update"></div>
-            <div id="app-version" class="app-version">v1.27.0 (2026-12-05 11:56)</div>
+            <div id="app-version" class="app-version">v1.28.0 (2026-12-10 09:47)</div>
         </div>
 
         <div class="footer-links">
@@ -189,6 +189,53 @@
             </a>
         </div>
     </footer>
+</div>
+
+<button class="menu-fab" id="menu-fab" type="button" aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false" aria-label="Menu">
+    <span class="menu-fab-bar"></span>
+    <span class="menu-fab-bar"></span>
+    <span class="menu-fab-bar"></span>
+</button>
+
+<div class="app-menu" id="app-menu" role="dialog" aria-modal="true" aria-labelledby="ui-menu-title" aria-hidden="true">
+    <nav class="app-menu-book">
+        <div class="app-menu-leaf app-menu-head">
+            <h3 id="ui-menu-title">Menu</h3>
+            <button class="app-menu-close" id="ui-menu-close-btn" type="button" aria-label="Close menu" data-menu-close>✕</button>
+        </div>
+        <div class="app-menu-leaf">
+            <label class="app-menu-item app-menu-lang" for="menu-lang-select">
+                <span class="app-menu-icon" aria-hidden="true">🌐</span>
+                <span id="ui-menu-lang-label">Language</span>
+                <select class="app-menu-select" id="menu-lang-select"></select>
+            </label>
+            <button class="app-menu-item" id="ui-menu-theme-btn" type="button">
+                <span class="app-menu-icon" id="ui-menu-theme-icon" aria-hidden="true">🌙</span>
+                <span id="ui-menu-theme-text">Theme</span>
+            </button>
+        </div>
+        <div class="app-menu-leaf">
+            <button class="app-menu-item" id="ui-menu-list-btn" type="button">
+                <span class="app-menu-icon" aria-hidden="true">☰</span>
+                <span id="ui-menu-list-text">Customize Currency List</span>
+            </button>
+            <button class="app-menu-item" id="ui-menu-install-btn" type="button">
+                <span class="app-menu-icon" aria-hidden="true">⬇︎</span>
+                <span id="ui-menu-install-text">Install App</span>
+            </button>
+            <button class="app-menu-item" id="ui-menu-share-btn" type="button">
+                <span class="app-menu-icon" aria-hidden="true">↗︎</span>
+                <span id="ui-menu-share-text">Share</span>
+            </button>
+        </div>
+        <div class="app-menu-leaf app-menu-foot">
+            <a class="app-menu-item" href="https://github.com/graf4444/currency-converter" target="_blank" rel="noopener">
+                <span class="app-menu-icon" aria-hidden="true">⌘</span>
+                <span>GitHub</span>
+            </a>
+            <div class="app-menu-version" id="ui-menu-version"></div>
+        </div>
+    </nav>
 </div>
 
 <div class="modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title" aria-hidden="true">
@@ -451,54 +498,50 @@
         </div>
     </div>
     <div class="keypad-grid keypad-grid-simple" data-mode="simple">
-        <button class="key-btn key-num" data-key="1">1</button>
-        <button class="key-btn key-num" data-key="2">2</button>
-        <button class="key-btn key-num" data-key="3">3</button>
-        <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
+        <button class="key-btn key-num" data-key="7">7</button>
+        <button class="key-btn key-num" data-key="8">8</button>
+        <button class="key-btn key-num" data-key="9">9</button>
+        <button class="key-btn key-action key-clear" data-key="C">C</button>
 
         <button class="key-btn key-num" data-key="4">4</button>
         <button class="key-btn key-num" data-key="5">5</button>
         <button class="key-btn key-num" data-key="6">6</button>
-        <button class="key-btn key-action" data-key="C">C</button>
+        <button class="key-btn key-operator key-tall key-ops" data-key="MODE_CALC" aria-label="+ − × ÷"><span aria-hidden="true">+</span><span aria-hidden="true">−</span><span aria-hidden="true">×</span><span aria-hidden="true">÷</span></button>
 
-        <button class="key-btn key-num" data-key="7">7</button>
-        <button class="key-btn key-num" data-key="8">8</button>
-        <button class="key-btn key-num" data-key="9">9</button>
-        <button class="key-btn key-num key-thousands" data-key="000">000</button>
+        <button class="key-btn key-num" data-key="1">1</button>
+        <button class="key-btn key-num" data-key="2">2</button>
+        <button class="key-btn key-num" data-key="3">3</button>
 
+        <button class="key-btn key-num" data-key="0">0</button>
         <button class="key-btn key-num" data-key=".">.</button>
-        <button class="key-btn key-num key-wide" data-key="0">0</button>
-        <button class="key-btn key-equals key-done" data-key="DONE">✓</button>
+        <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
+        <button class="key-btn key-equals" data-key="DONE">=</button>
     </div>
     <div class="keypad-grid keypad-grid-calc" data-mode="calc" hidden>
-        <button class="key-btn key-operator" data-key="(">(</button>
-        <button class="key-btn key-operator" data-key=")">)</button>
-        <button class="key-btn key-operator" data-key="^">xʸ</button>
-        <button class="key-btn key-operator" data-key="/">÷</button>
-
-        <button class="key-btn key-action" data-key="C">C</button>
+        <button class="key-btn key-action key-clear" data-key="C">C</button>
         <button class="key-btn key-operator" data-key="%">%</button>
-        <button class="key-btn key-num key-thousands" data-key="000">000</button>
-        <button class="key-btn key-operator" data-key="*">×</button>
-
-        <button class="key-btn key-num" data-key="1">1</button>
-        <button class="key-btn key-num" data-key="2">2</button>
-        <button class="key-btn key-num" data-key="3">3</button>
-        <button class="key-btn key-operator" data-key="-">−</button>
-
-        <button class="key-btn key-num" data-key="4">4</button>
-        <button class="key-btn key-num" data-key="5">5</button>
-        <button class="key-btn key-num" data-key="6">6</button>
-        <button class="key-btn key-operator" data-key="+">+</button>
+        <button class="key-btn key-operator" data-key="NEGATE" aria-label="±">±</button>
+        <button class="key-btn key-operator" data-key="/">÷</button>
 
         <button class="key-btn key-num" data-key="7">7</button>
         <button class="key-btn key-num" data-key="8">8</button>
         <button class="key-btn key-num" data-key="9">9</button>
-        <button class="key-btn key-equals key-tall" data-key="=">=</button>
+        <button class="key-btn key-operator" data-key="*">×</button>
 
-        <button class="key-btn key-num" data-key=".">.</button>
+        <button class="key-btn key-num" data-key="4">4</button>
+        <button class="key-btn key-num" data-key="5">5</button>
+        <button class="key-btn key-num" data-key="6">6</button>
+        <button class="key-btn key-operator" data-key="-">−</button>
+
+        <button class="key-btn key-num" data-key="1">1</button>
+        <button class="key-btn key-num" data-key="2">2</button>
+        <button class="key-btn key-num" data-key="3">3</button>
+        <button class="key-btn key-operator" data-key="+">+</button>
+
         <button class="key-btn key-num" data-key="0">0</button>
+        <button class="key-btn key-num" data-key=".">.</button>
         <button class="key-btn key-action" data-key="BACKSPACE" title="Clear">⌫</button>
+        <button class="key-btn key-equals" data-key="=">=</button>
     </div>
 </div>
 
@@ -550,6 +593,7 @@
 <script src="js/modules/share.js" defer></script>
 <script src="js/modules/shortcuts.js" defer></script>
 <script src="js/modules/clipboard.js" defer></script>
+<script src="js/modules/menu.js" defer></script>
 <script src="js/app.js" defer></script>
 
 </body>

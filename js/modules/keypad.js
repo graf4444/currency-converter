@@ -89,6 +89,23 @@ function applyKeypadMode(mode) {
     }
 }
 
+/**
+ * Flips the sign of the last number in an expression: "6*6" → "6*-6", "10-6" → "10+6", "-5" → "5".
+ */
+function toggleLastNumberSign(clean) {
+    const m = clean.match(/(\d+\.?\d*|\.\d+)$/);
+    if (!m) return clean;
+    const pos = clean.length - m[0].length;
+    const prev = clean[pos - 1];
+    const head = clean.slice(0, pos - 1);
+    if (prev === '-') {
+        const isUnary = pos - 1 === 0 || /[+\-*/(^]$/.test(head);
+        return head + (isUnary ? '' : '+') + m[0];
+    }
+    if (prev === '+' && head && /[\d.)%]$/.test(head)) return head + '-' + m[0];
+    return clean.slice(0, pos) + '-' + m[0];
+}
+
 function setKeypadMode(mode) {
     state.keypadMode = mode;
     if (typeof debouncedSaveState === 'function') debouncedSaveState();
@@ -300,13 +317,30 @@ function handleKeypadPress(key) {
         return;
     }
     
+    if (key === 'MODE_CALC') {
+        setKeypadMode('calc');
+        return;
+    }
+
     if (key === '=') {
-        // Only a formula is "finished" by '='; on a plain amount a stray tap next to ⌫ keeps the keypad open
+        // '=' shows the result; the next tap finishes editing
         if (isFormulaValue(input.value)) {
-            const solvable = evaluateMathExpression(input.value.replace(/\s/g, '').replace(/,/g, '.')) !== null;
             applyMathResult(input);
-            if (solvable) closeVirtualKeypad();
+            return;
         }
+        closeVirtualKeypad();
+        return;
+    }
+
+    if (key === 'NEGATE') {
+        const clean = input.value.replace(/\s/g, '').replace(/,/g, '.');
+        const toggled = toggleLastNumberSign(clean);
+        if (toggled === clean) return;
+        input.value = formatExpression(toggled);
+        currentInputValue = toggled;
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
         return;
     }
 
