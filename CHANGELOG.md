@@ -9,6 +9,7 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 
 ## 📑 Table of Contents
 
+- [v1.29.0 (2026-12-15) — New App Icon](#v1290-2026-12-15)
 - [v1.28.0 (2026-12-10) — App Menu, Calculator-Style Keypad & Cleaner Cards](#v1280-2026-12-10)
 - [v1.27.0 (2026-12-05) — Share the App: QR Code, Rich Share Text & Referral Tracking](#v1270-2026-12-05)
 - [v1.26.0 (2026-12-05) — Calculator Keypad, Correct Custom Rates & Mobile UX Polish](#v1260-2026-12-05)
@@ -24,6 +25,18 @@ The project adheres to [Semantic Versioning (SemVer)](https://semver.org/).
 - [v1.13.0 – v1.9.0 — Custom Keypad, Splash Screen & Themes](#v1130--v190)
 - [v1.6.0 (2026-10-25) — PWA Installation Modal & Private Analytics](#v160-2026-10-25)
 - [v1.0.0 (2026-10-21) — Initial Stable Release](#v100-2026-10-21)
+
+---
+
+## [v1.29.0] — 2026-12-15
+
+This release gives the app a new icon that shows what it does: currency coins with exchange arrows.
+
+### 🎨 1. New App Icon
+- **New Design:** Green $ and blue € coins surrounded by exchange arrows on a dark background, matching the app shortcut icons and the app's own colours.
+- **Everywhere at Once:** Updated favicon (16, 32 and 48 px in `favicon.ico`), Apple touch icon, Android icons, splash screen and install dialog.
+- **Fits Every Launcher:** The 512 px icon fills the whole square with the artwork inside the safe zone, so Android and iOS round or mask it cleanly without clipping.
+- **Vector Source:** `icons/app-icon.svg` keeps the original artwork for future sizes.
 
 ---
 

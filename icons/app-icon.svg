@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2997ff" stop-opacity="0.22"/><stop offset="1" stop-color="#2997ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="usd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4be37a"/><stop offset="1" stop-color="#1f8a3a"/></linearGradient>
+    <linearGradient id="eur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#0058c4"/></linearGradient>
+    <linearGradient id="gA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#30d158"/><stop offset="1" stop-color="#7ee89a"/></linearGradient>
+    <linearGradient id="gB" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#8cc8ff"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="230" fill="url(#glow)"/>
+  <path d="M94.4,197.2 A172,172 0 0 1 383.8,140.9" fill="none" stroke="#30d158" stroke-width="34" stroke-linecap="round"/>
+  <path d="M413.3,173.6 L412.1,115.5 L355.6,166.3 Z" fill="#30d158" stroke="#30d158" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M417.6,314.8 A172,172 0 0 1 128.2,371.1" fill="none" stroke="#2997ff" stroke-width="34" stroke-linecap="round"/>
+  <path d="M98.7,338.4 L99.9,396.5 L156.4,345.7 Z" fill="#2997ff" stroke="#2997ff" stroke-width="10" stroke-linejoin="round"/>
+  <g transform="translate(306,298)">
+    <circle r="76" fill="url(#eur)" stroke="#111113" stroke-width="10"/>
+    <circle r="62" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" transform="translate(6,0)">
+      <path d="M30,-34 A45,45 0 1 0 30,34"/><path d="M-50,-10 H12"/><path d="M-50,12 H8"/>
+    </g>
+  </g>
+  <g transform="translate(206,214)">
+    <circle r="76" fill="url(#usd)" stroke="#111113" stroke-width="10"/>
+    <circle r="62" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27,-24 C20,-38 -30,-40 -30,-16 C-30,6 30,-4 30,20 C30,44 -22,44 -31,26"/><path d="M0,-50 V50"/>
+    </g>
+  </g>
+</svg>
